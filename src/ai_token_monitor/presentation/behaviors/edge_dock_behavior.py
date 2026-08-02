@@ -19,7 +19,12 @@ from ai_token_monitor.domain.enums import DockPosition, StatusBarEdge
 
 DOCK_THRESHOLD = 40  # px from edge to trigger snap
 BAR_THICKNESS = 42   # px height (top/bottom) or width (left/right)
-BAR_MIN_LENGTH = 113  # minimum length along the edge (≈ 1/3 of the original 340)
+# 进度条目标长度 ≈ 5× 紧凑窗口(113px)时的实际进度条(~50px)。
+PROGRESS_BAR_LENGTH = 250
+# 文字区(圆点 + 名称 + 数值 + 边距 + 间距)预留宽度。
+WINDOW_TEXT_AREA = 110
+# 窗口总宽 = 进度条长度 + 文字区，随进度条增长而加宽。
+BAR_MIN_LENGTH = PROGRESS_BAR_LENGTH + WINDOW_TEXT_AREA  # = 360
 EDGE_MARGIN = 0        # px gap from edge when docked to an edge
 CORNER_MARGIN = 0      # px gap from edges when docked in a corner
 

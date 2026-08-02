@@ -37,6 +37,7 @@ from ai_token_monitor.domain.enums import StatusBarEdge
 from ai_token_monitor.presentation.behaviors.edge_dock_behavior import (
     BAR_MIN_LENGTH,
     BAR_THICKNESS,
+    PROGRESS_BAR_LENGTH,
     EdgeDockBehavior,
 )
 from ai_token_monitor.presentation.viewmodels.provider_card_vm import (
@@ -137,6 +138,7 @@ class StatusBarWindow(QWidget):
             bold=True,
         )
         self._bar = _LCDBar()
+        self._bar.setFixedWidth(PROGRESS_BAR_LENGTH)  # 进度条固定为当前约5倍长，不随文字挤压
 
         # 左半：圆点 + 名称(吃掉剩余) + 百分比(按内容宽度，不被压缩)
         left = QHBoxLayout()
@@ -147,7 +149,7 @@ class StatusBarWindow(QWidget):
         left.addWidget(self._value)     # 百分比按内容宽度，不拉伸也不压缩
         layout.addLayout(left)           # 左半：文字区按真实所需宽度分配
         layout.addSpacing(10)
-        layout.addWidget(self._bar, 1)   # 右半：进度条占满剩余空间
+        layout.addWidget(self._bar)      # 右半：进度条固定宽度(PROGRESS_BAR_LENGTH)
 
     def _build_vertical(self) -> None:
         layout = QVBoxLayout(self)
