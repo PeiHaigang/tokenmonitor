@@ -1,32 +1,37 @@
-"""Edge docking behaviour: snap to any screen edge and drag along it.
+"""Edge / corner docking behaviour for a frameless compact window.
 
 When the window is released near a screen edge (< DOCK_THRESHOLD px), it
-docks to that edge. Once docked, dragging along the edge slides the window;
-dragging perpendicular releases it.
+docks to that edge, centered along the edge. When it is released near a
+screen *corner* (close to two edges at once), it docks into that corner.
 
-Supports TOP / BOTTOM / LEFT / RIGHT edges.
+Once docked, dragging along an edge slides the window; dragging
+perpendicular (or dragging from a corner) releases it back to a free-floating
+rect.
 """
 
 from __future__ import annotations
 
 from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QPropertyAnimation, QRect, Qt
+from PySide6.QtGui import QScreen
 from PySide6.QtWidgets import QApplication, QWidget
 
-from ai_token_monitor.domain.enums import StatusBarEdge
+from ai_token_monitor.domain.enums import DockPosition, StatusBarEdge
 
 DOCK_THRESHOLD = 40  # px from edge to trigger snap
 BAR_THICKNESS = 42   # px height (top/bottom) or width (left/right)
 BAR_MIN_LENGTH = 340  # minimum length along the edge
-BAR_MARGIN = 0        # px gap from edge
+EDGE_MARGIN = 0        # px gap from edge when docked to an edge
+CORNER_MARGIN = 0      # px gap from edges when docked in a corner
 
 
 class EdgeDockBehavior(QObject):
-    """Dock a small window to any screen edge; drag along the edge."""
+    """Dock a small window to any screen edge or corner; drag along the edge."""
 
     def __init__(self, window: QWidget) -> None:
         super().__init__()
         self._window = window
         self._docked: StatusBarEdge | None = None
+        self._corner: DockPosition | None = None
         self._dragging = False
         self._drag_start_pos: QPoint | None = None
         self._drag_start_geom: QRect | None = None
@@ -37,26 +42,26 @@ class EdgeDockBehavior(QObject):
     def docked_edge(self) -> StatusBarEdge | None:
         return self._docked
 
+    @property
+    def docked_corner(self) -> DockPosition | None:
+        return self._corner
+
     def undock(self) -> None:
-        """Release from the current edge and return to a small floating rect."""
-        if self._docked is None:
+        """Release from the current edge/corner into a small floating rect."""
+        if self._docked is None and self._corner is None:
             return
-        prev = self._docked
         self._docked = None
+        self._corner = None
         geo = self._window.geometry()
         cx, cy = geo.center().x(), geo.center().y()
-        w = (
-            BAR_MIN_LENGTH
-            if prev in (StatusBarEdge.TOP, StatusBarEdge.BOTTOM)
-            else BAR_THICKNESS
-        )
-        h = BAR_THICKNESS
+        w, h = BAR_MIN_LENGTH, BAR_THICKNESS
         self._window.setGeometry(cx - w // 2, cy - h // 2, w, h)
         self._window.show()
 
     def set_docked(self, edge: StatusBarEdge) -> None:
-        """Programmatically dock to an edge."""
+        """Programmatically dock to an edge (clears any corner dock)."""
         self._docked = edge
+        self._corner = None
         screen = self._screen_for_window()
         if screen is None:
             return
@@ -88,8 +93,8 @@ class EdgeDockBehavior(QObject):
 
         if event.type() == QEvent.Type.MouseButtonRelease:
             self._mouse_down = False
-            if self._dragging and self._docked is None:
-                self._snap_to_nearest_edge()
+            if self._dragging and self._docked is None and self._corner is None:
+                self._snap()
             self._dragging = False
             self._drag_start_pos = None
             self._drag_start_geom = None
@@ -99,12 +104,28 @@ class EdgeDockBehavior(QObject):
 
     # ------------------------------------------------------------------
     def _on_drag_move(self, delta: QPoint) -> None:
-        if self._docked is not None:
+        if self._corner is not None:
+            self._on_corner_drag(delta)
+        elif self._docked is not None:
             self._on_edge_drag(delta)
         else:
             new_geo = QRect(self._drag_start_geom)  # type: ignore[arg-type]
             new_geo.translate(delta)
             self._window.setGeometry(new_geo)
+
+    def _on_corner_drag(self, delta: QPoint) -> None:
+        """Dragging from a corner releases it into a free-floating rect."""
+        self._corner = None
+        self._docked = None
+        cursor = self._drag_start_pos + delta  # type: ignore[operator]
+        self._window.setGeometry(
+            cursor.x() - BAR_MIN_LENGTH // 2,
+            cursor.y() - BAR_THICKNESS // 2,
+            BAR_MIN_LENGTH,
+            BAR_THICKNESS,
+        )
+        self._drag_start_pos = self._drag_start_pos + delta  # type: ignore[operator]
+        self._drag_start_geom = self._window.geometry()
 
     def _on_edge_drag(self, delta: QPoint) -> None:
         """Dragging while docked: along-edge moves; perpendicular undocks."""
@@ -119,16 +140,14 @@ class EdgeDockBehavior(QObject):
             if perp > 30:
                 # Undock
                 self._docked = None
-                cursor = self._window.mapFromGlobal(
-                    self._drag_start_pos + delta  # type: ignore[operator]
-                )
+                cursor = self._drag_start_pos + delta  # type: ignore[operator]
                 self._window.setGeometry(
-                    (self._drag_start_pos + delta).x() - BAR_MIN_LENGTH // 2,  # type: ignore[operator]
-                    (self._drag_start_pos + delta).y() - BAR_THICKNESS // 2,  # type: ignore[operator]
+                    cursor.x() - BAR_MIN_LENGTH // 2,
+                    cursor.y() - BAR_THICKNESS // 2,
                     BAR_MIN_LENGTH,
                     BAR_THICKNESS,
                 )
-                self._drag_start_pos = self._drag_start_pos + delta  # type: ignore[arg-type,operator]
+                self._drag_start_pos = self._drag_start_pos + delta  # type: ignore[operator]
                 self._drag_start_geom = self._window.geometry()
                 return
             # Along-edge slide
@@ -144,12 +163,12 @@ class EdgeDockBehavior(QObject):
                 self._docked = None
                 cursor = self._drag_start_pos + delta  # type: ignore[operator]
                 self._window.setGeometry(
-                    cursor.x() - BAR_THICKNESS // 2,
-                    cursor.y() - BAR_MIN_LENGTH // 2,
-                    BAR_THICKNESS,
+                    cursor.x() - BAR_MIN_LENGTH // 2,
+                    cursor.y() - BAR_THICKNESS // 2,
                     BAR_MIN_LENGTH,
+                    BAR_THICKNESS,
                 )
-                self._drag_start_pos = self._drag_start_pos + delta  # type: ignore[arg-type,operator]
+                self._drag_start_pos = self._drag_start_pos + delta  # type: ignore[operator]
                 self._drag_start_geom = self._window.geometry()
                 return
             start_geom = self._drag_start_geom
@@ -160,7 +179,7 @@ class EdgeDockBehavior(QObject):
             self._window.move(start_geom.x(), new_y)
 
     # ------------------------------------------------------------------
-    def _snap_to_nearest_edge(self) -> None:
+    def _snap(self) -> None:
         geo = self._window.geometry()
         screen = self._screen_for_window()
         if screen is None:
@@ -168,18 +187,63 @@ class EdgeDockBehavior(QObject):
         rect = screen.availableGeometry()
         cx, cy = geo.center().x(), geo.center().y()
 
+        left = cx - rect.x()
+        right = rect.x() + rect.width() - cx
+        top = cy - rect.y()
+        bottom = rect.y() + rect.height() - cy
+
+        # Corner wins when the window is close to two edges at once.
+        if (left < DOCK_THRESHOLD or right < DOCK_THRESHOLD) and (
+            top < DOCK_THRESHOLD or bottom < DOCK_THRESHOLD
+        ):
+            corner = self._pick_corner(left, right, top, bottom)
+            if corner is not None:
+                self._corner = corner
+                self._docked = None
+                self._apply_dock_geometry(rect)
+                return
+
+        # Otherwise snap to the nearest single edge, centered along it.
         dists = {
-            StatusBarEdge.TOP: cy - rect.y(),
-            StatusBarEdge.BOTTOM: rect.y() + rect.height() - cy,
-            StatusBarEdge.LEFT: cx - rect.x(),
-            StatusBarEdge.RIGHT: rect.x() + rect.width() - cx,
+            StatusBarEdge.TOP: top,
+            StatusBarEdge.BOTTOM: bottom,
+            StatusBarEdge.LEFT: left,
+            StatusBarEdge.RIGHT: right,
         }
-        nearest = min(dists, key=lambda k: dists[k])  # type: ignore[arg-type,return-value]
+        nearest = min(dists, key=lambda k: dists[k])
         if dists[nearest] < DOCK_THRESHOLD:
             self._docked = nearest
+            self._corner = None
             self._apply_dock_geometry(rect)
 
+    @staticmethod
+    def _pick_corner(left: float, right: float, top: float, bottom: float) -> DockPosition | None:
+        if top < DOCK_THRESHOLD and left < DOCK_THRESHOLD:
+            return DockPosition.TOP_LEFT
+        if top < DOCK_THRESHOLD and right < DOCK_THRESHOLD:
+            return DockPosition.TOP_RIGHT
+        if bottom < DOCK_THRESHOLD and left < DOCK_THRESHOLD:
+            return DockPosition.BOTTOM_LEFT
+        if bottom < DOCK_THRESHOLD and right < DOCK_THRESHOLD:
+            return DockPosition.BOTTOM_RIGHT
+        return None
+
     def _apply_dock_geometry(self, rect: QRect) -> None:
+        if self._corner is not None:
+            w, h = BAR_MIN_LENGTH, BAR_THICKNESS
+            x = (
+                rect.x() + CORNER_MARGIN
+                if self._corner in (DockPosition.TOP_LEFT, DockPosition.BOTTOM_LEFT)
+                else rect.x() + rect.width() - w - CORNER_MARGIN
+            )
+            y = (
+                rect.y() + CORNER_MARGIN
+                if self._corner in (DockPosition.TOP_LEFT, DockPosition.TOP_RIGHT)
+                else rect.y() + rect.height() - h - CORNER_MARGIN
+            )
+            self._animate_geometry(QRect(x, y, w, h))
+            return
+
         if self._docked in (StatusBarEdge.TOP, StatusBarEdge.BOTTOM):
             # 紧凑版：dock 长度 = 浮动长度，绝不拉长进度条
             w = BAR_MIN_LENGTH
@@ -208,7 +272,7 @@ class EdgeDockBehavior(QObject):
         anim.setEndValue(target)
         anim.start()
 
-    def _screen_for_window(self):
+    def _screen_for_window(self) -> QScreen | None:
         screen = QApplication.screenAt(self._window.geometry().center())
         if screen is None:
             screens = QApplication.screens()
