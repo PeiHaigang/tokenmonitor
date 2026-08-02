@@ -19,7 +19,7 @@ from ai_token_monitor.domain.enums import DockPosition, StatusBarEdge
 
 DOCK_THRESHOLD = 40  # px from edge to trigger snap
 BAR_THICKNESS = 42   # px height (top/bottom) or width (left/right)
-BAR_MIN_LENGTH = 340  # minimum length along the edge
+BAR_MIN_LENGTH = 113  # minimum length along the edge (≈ 1/3 of the original 340)
 EDGE_MARGIN = 0        # px gap from edge when docked to an edge
 CORNER_MARGIN = 0      # px gap from edges when docked in a corner
 
