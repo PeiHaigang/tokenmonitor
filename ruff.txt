@@ -1,0 +1,55 @@
+E501 Line too long (105 > 100)
+   --> src\ai_token_monitor\presentation\dialogs\provider_editor.py:141:101
+    |
+140 |     def _on_type_changed(self, label: str) -> None:
+141 |         ptype = next((k for k, v in _PROVIDER_LABELS.items() if v == label), ProviderType.DEEPSEEK.value)
+    |                                                                                                     ^^^^^
+142 |         self._vm.set_field("provider_type", ptype)
+143 |         self._reconfigure()
+    |
+
+E501 Line too long (103 > 100)
+   --> src\ai_token_monitor\presentation\dialogs\provider_editor.py:152:101
+    |
+150 |         is_anthropic = ptype == ProviderType.ANTHROPIC.value
+151 |
+152 |         self._org.setVisible(is_openai or (is_qoder and self._vm.get_field("account_mode") == "teams"))
+    |                                                                                                     ^^^
+153 |         self._member.setVisible(is_qoder and self._vm.get_field("account_mode") == "teams")
+154 |         self._account_mode.setVisible(is_qoder)
+    |
+
+E501 Line too long (102 > 100)
+   --> src\ai_token_monitor\presentation\viewmodels\provider_card_vm.py:111:101
+    |
+109 |         if s.metric_kind == MetricKind.CREDITS:
+110 |             if s.credits_limit is not None:
+111 |                 return f"{format_credits(s.credits_used)} / {format_credits(s.credits_limit)} Credits"
+    |                                                                                                     ^^
+112 |             return s.plan_name or "Credits"
+113 |         if s.metric_kind == MetricKind.BUDGET:
+    |
+
+E501 Line too long (158 > 100)
+   --> src\ai_token_monitor\presentation\viewmodels\provider_card_vm.py:115:97
+    |
+113 | …
+114 | …ne:
+115 | …rrency, self.decimal_places)} / 预算 {format_money(s.budget, s.currency, self.decimal_places)}"
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+116 | …
+117 | …
+    |
+
+E501 Line too long (106 > 100)
+   --> src\ai_token_monitor\presentation\viewmodels\provider_card_vm.py:129:101
+    |
+127 |         if s.usage_percent is not None:
+128 |             return max(0, min(100, int(s.usage_percent)))
+129 |         if s.metric_kind == MetricKind.BUDGET and s.budget and s.period_cost is not None and s.budget > 0:
+    |                                                                                                     ^^^^^^
+130 |             return max(0, min(100, int(float(s.period_cost / s.budget * 100))))
+131 |         return -1  # hidden
+    |
+
+Found 5 errors.

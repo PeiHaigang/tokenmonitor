@@ -1,0 +1,296 @@
+F811 Redefinition of unused `add_refresh_listener` from line 111
+   --> src\ai_token_monitor\application\commands.py:114:9
+    |
+109 |         return self._refresh.last_refresh_at
+110 |
+111 |     def add_refresh_listener(self, listener) -> None:
+    |         -------------------- previous definition of `add_refresh_listener` here
+112 |         self._refresh.add_listener(listener)
+113 |
+114 |     def add_refresh_listener(self, listener) -> None:
+    |         ^^^^^^^^^^^^^^^^^^^^ `add_refresh_listener` redefined here
+115 |         self._refresh.add_listener(listener)
+    |
+help: Remove definition: `add_refresh_listener`
+
+E501 Line too long (107 > 100)
+  --> src\ai_token_monitor\infrastructure\cache_store.py:87:101
+   |
+85 |         "balance": Decimal(data["balance"]) if data.get("balance") is not None else None,
+86 |         "currency": data.get("currency"),
+87 |         "credits_limit": Decimal(data["credits_limit"]) if data.get("credits_limit") is not None else None,
+   |                                                                                                     ^^^^^^^
+88 |         "credits_used": Decimal(data["credits_used"]) if data.get("credits_used") is not None else None,
+89 |         "credits_remaining": Decimal(data["credits_remaining"]) if data.get("credits_remaining") is not None else None,
+   |
+
+E501 Line too long (104 > 100)
+  --> src\ai_token_monitor\infrastructure\cache_store.py:88:101
+   |
+86 |         "currency": data.get("currency"),
+87 |         "credits_limit": Decimal(data["credits_limit"]) if data.get("credits_limit") is not None else None,
+88 |         "credits_used": Decimal(data["credits_used"]) if data.get("credits_used") is not None else None,
+   |                                                                                                     ^^^^
+89 |         "credits_remaining": Decimal(data["credits_remaining"]) if data.get("credits_remaining") is not None else None,
+90 |         "quota_windows": tuple(windows),
+   |
+
+E501 Line too long (119 > 100)
+  --> src\ai_token_monitor\infrastructure\cache_store.py:89:101
+   |
+87 |         "credits_limit": Decimal(data["credits_limit"]) if data.get("credits_limit") is not None else None,
+88 |         "credits_used": Decimal(data["credits_used"]) if data.get("credits_used") is not None else None,
+89 |         "credits_remaining": Decimal(data["credits_remaining"]) if data.get("credits_remaining") is not None else None,
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+90 |         "quota_windows": tuple(windows),
+91 |         "input_tokens": data.get("input_tokens"),
+   |
+
+E501 Line too long (101 > 100)
+  --> src\ai_token_monitor\infrastructure\cache_store.py:94:101
+   |
+92 |         "output_tokens": data.get("output_tokens"),
+93 |         "total_tokens": data.get("total_tokens"),
+94 |         "period_cost": Decimal(data["period_cost"]) if data.get("period_cost") is not None else None,
+   |                                                                                                     ^
+95 |         "budget": Decimal(data["budget"]) if data.get("budget") is not None else None,
+96 |         "remaining_budget": Decimal(data["remaining_budget"]) if data.get("remaining_budget") is not None else None,
+   |
+
+E501 Line too long (116 > 100)
+  --> src\ai_token_monitor\infrastructure\cache_store.py:96:101
+   |
+94 |         "period_cost": Decimal(data["period_cost"]) if data.get("period_cost") is not None else None,
+95 |         "budget": Decimal(data["budget"]) if data.get("budget") is not None else None,
+96 |         "remaining_budget": Decimal(data["remaining_budget"]) if data.get("remaining_budget") is not None else None,
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+97 |         "usage_percent": data.get("usage_percent"),
+98 |         "plan_name": data.get("plan_name"),
+   |
+
+F821 Undefined name `ConnectionStatus`
+  --> src\ai_token_monitor\infrastructure\providers\anthropic.py:37:33
+   |
+35 |         except Exception as exc:  # noqa: BLE001
+36 |             return self._connection_result(exc)
+37 |         return ConnectionResult(ConnectionStatus.SUCCESS, "连接成功")
+   |                                 ^^^^^^^^^^^^^^^^
+38 |
+39 |     async def get_snapshot(
+   |
+
+F821 Undefined name `ConnectionStatus`
+  --> src\ai_token_monitor\infrastructure\providers\custom_http.py:44:37
+   |
+42 |         try:
+43 |             await self._fetch(config)
+44 |             return ConnectionResult(ConnectionStatus.SUCCESS, "连接成功")
+   |                                     ^^^^^^^^^^^^^^^^
+45 |         except Exception as exc:  # noqa: BLE001
+46 |             return self._connection_result(exc)
+   |
+
+F821 Undefined name `ConnectionStatus`
+  --> src\ai_token_monitor\infrastructure\providers\deepseek.py:32:37
+   |
+30 |         try:
+31 |             await self._fetch(config)
+32 |             return ConnectionResult(ConnectionStatus.SUCCESS, "连接成功")  # type: ignore[arg-type]
+   |                                     ^^^^^^^^^^^^^^^^
+33 |         except Exception as exc:  # noqa: BLE001
+34 |             return self._connection_result(exc)
+   |
+
+F821 Undefined name `ConnectionStatus`
+  --> src\ai_token_monitor\infrastructure\providers\openai.py:36:33
+   |
+34 |         except Exception as exc:  # noqa: BLE001
+35 |             return self._connection_result(exc)
+36 |         return ConnectionResult(ConnectionStatus.SUCCESS, "连接成功")
+   |                                 ^^^^^^^^^^^^^^^^
+37 |
+38 |     async def get_snapshot(
+   |
+
+F821 Undefined name `ConnectionStatus`
+   --> src\ai_token_monitor\infrastructure\providers\qoder.py:205:41
+    |
+203 |         if (config.options or {}).get("account_mode") == "personal":
+204 |             if config.options.get("manual_credits_remaining") is not None:
+205 |                 return ConnectionResult(ConnectionStatus.SUCCESS, "手动数据已记录")
+    |                                         ^^^^^^^^^^^^^^^^
+206 |             return ConnectionResult(
+207 |                 ConnectionStatus.UNSUPPORTED, "官方个人用量 API 暂未开放"
+    |
+
+F821 Undefined name `ConnectionStatus`
+   --> src\ai_token_monitor\infrastructure\providers\qoder.py:207:17
+    |
+205 |                 return ConnectionResult(ConnectionStatus.SUCCESS, "手动数据已记录")
+206 |             return ConnectionResult(
+207 |                 ConnectionStatus.UNSUPPORTED, "官方个人用量 API 暂未开放"
+    |                 ^^^^^^^^^^^^^^^^
+208 |             )
+209 |         try:
+    |
+
+F821 Undefined name `ConnectionStatus`
+   --> src\ai_token_monitor\infrastructure\providers\qoder.py:212:37
+    |
+210 |             client = self._build_client(config)
+211 |             await client.get_member_quota(config.organization_id, config.member_id)
+212 |             return ConnectionResult(ConnectionStatus.SUCCESS, "连接成功")
+    |                                     ^^^^^^^^^^^^^^^^
+213 |         except Exception as exc:  # noqa: BLE001
+214 |             return self._connection_result(exc)
+    |
+
+F821 Undefined name `ConnectionStatus`
+  --> src\ai_token_monitor\infrastructure\providers\siliconflow.py:46:17
+   |
+44 |         if self._extract_balance(data) is None:
+45 |             return ConnectionResult(
+46 |                 ConnectionStatus.FORMAT_ERROR, "已连接，暂无法解析余额"
+   |                 ^^^^^^^^^^^^^^^^
+47 |             )
+48 |         return ConnectionResult(ConnectionStatus.SUCCESS, "连接成功")
+   |
+
+F821 Undefined name `ConnectionStatus`
+  --> src\ai_token_monitor\infrastructure\providers\siliconflow.py:48:33
+   |
+46 |                 ConnectionStatus.FORMAT_ERROR, "已连接，暂无法解析余额"
+47 |             )
+48 |         return ConnectionResult(ConnectionStatus.SUCCESS, "连接成功")
+   |                                 ^^^^^^^^^^^^^^^^
+49 |
+50 |     async def get_snapshot(
+   |
+
+SIM105 Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`
+  --> src\ai_token_monitor\infrastructure\settings_store.py:61:9
+   |
+59 |           except OSError:
+60 |               pass
+61 | /         try:
+62 | |             self._file.unlink()
+63 | |         except OSError:
+64 | |             pass
+   | |________________^
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError): ...`
+
+SIM105 Use `contextlib.suppress(Exception)` instead of `try`-`except`-`pass`
+  --> src\ai_token_monitor\presentation\behaviors\dpi_helper.py:15:9
+   |
+13 |           QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+14 |       if hasattr(Qt, "HighDpiScaleFactorRoundingPolicy"):
+15 | /         try:
+16 | |             QApplication.setHighDpiScaleFactorRoundingPolicy(
+17 | |                 Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+18 | |             )
+19 | |         except Exception:  # noqa: BLE001
+20 | |             pass
+   | |________________^
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(Exception): ...`
+
+E501 Line too long (105 > 100)
+   --> src\ai_token_monitor\presentation\dialogs\provider_editor.py:141:101
+    |
+140 |     def _on_type_changed(self, label: str) -> None:
+141 |         ptype = next((k for k, v in _PROVIDER_LABELS.items() if v == label), ProviderType.DEEPSEEK.value)
+    |                                                                                                     ^^^^^
+142 |         self._vm.set_field("provider_type", ptype)
+143 |         self._reconfigure()
+    |
+
+E501 Line too long (103 > 100)
+   --> src\ai_token_monitor\presentation\dialogs\provider_editor.py:152:101
+    |
+150 |         is_anthropic = ptype == ProviderType.ANTHROPIC.value
+151 |
+152 |         self._org.setVisible(is_openai or (is_qoder and self._vm.get_field("account_mode") == "teams"))
+    |                                                                                                     ^^^
+153 |         self._member.setVisible(is_qoder and self._vm.get_field("account_mode") == "teams")
+154 |         self._account_mode.setVisible(is_qoder)
+    |
+
+E501 Line too long (102 > 100)
+   --> src\ai_token_monitor\presentation\viewmodels\provider_card_vm.py:112:101
+    |
+110 |         if s.metric_kind == MetricKind.CREDITS:
+111 |             if s.credits_limit is not None:
+112 |                 return f"{format_credits(s.credits_used)} / {format_credits(s.credits_limit)} Credits"
+    |                                                                                                     ^^
+113 |             return s.plan_name or "Credits"
+114 |         if s.metric_kind == MetricKind.BUDGET:
+    |
+
+E501 Line too long (158 > 100)
+   --> src\ai_token_monitor\presentation\viewmodels\provider_card_vm.py:116:97
+    |
+114 | …
+115 | …ne:
+116 | …rrency, self.decimal_places)} / 预算 {format_money(s.budget, s.currency, self.decimal_places)}"
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+117 | …
+118 | …
+    |
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> src\ai_token_monitor\presentation\viewmodels\provider_card_vm.py:130:9
+    |
+128 |           if s.usage_percent is not None:
+129 |               return max(0, min(100, int(s.usage_percent)))
+130 | /         if s.metric_kind == MetricKind.BUDGET and s.budget:
+131 | |             if s.period_cost is not None and s.budget > 0:
+    | |__________________________________________________________^
+132 |                   return max(0, min(100, int(float(s.period_cost / s.budget * 100))))
+133 |           return -1  # hidden
+    |
+help: Combine `if` statements using `and`
+
+E501 Line too long (131 > 100)
+   --> src\ai_token_monitor\presentation\viewmodels\provider_card_vm.py:141:101
+    |
+139 |             if pct is None and w.limit and w.used is not None and w.limit > 0:
+140 |                 pct = float(w.used / w.limit * 100)
+141 |             rows.append((w.display_name, f"{format_credits(w.used)} / {format_credits(w.limit)}", max(0, min(100, int(pct or 0)))))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+142 |         return rows
+    |
+
+E501 Line too long (102 > 100)
+  --> src\ai_token_monitor\presentation\viewmodels\provider_editor_vm.py:51:101
+   |
+49 |             "organization_id": existing.organization_id or "",
+50 |             "member_id": existing.member_id or "",
+51 |             "monthly_budget": "" if existing.monthly_budget is None else str(existing.monthly_budget),
+   |                                                                                                     ^^
+52 |             "currency": existing.currency or "",
+53 |             "account_mode": opts.get("account_mode", "teams"),
+   |
+
+E501 Line too long (109 > 100)
+  --> src\ai_token_monitor\presentation\viewmodels\provider_editor_vm.py:81:101
+   |
+79 |         name = self._fields["display_name"].strip() or f"{ptype} 账户"
+80 |         try:
+81 |             budget = Decimal(str(self._fields["monthly_budget"])) if self._fields["monthly_budget"] else None
+   |                                                                                                     ^^^^^^^^^
+82 |         except (InvalidOperation, ValueError):
+83 |             budget = None
+   |
+
+E501 Line too long (108 > 100)
+  --> src\ai_token_monitor\presentation\windows\main_window.py:61:101
+   |
+59 |         self.setWindowFlags(
+60 |             Qt.WindowType.FramelessWindowHint
+61 |             | (Qt.WindowType.WindowStaysOnTopHint if self._settings.always_on_top else Qt.WindowType.Widget)
+   |                                                                                                     ^^^^^^^^
+62 |         )
+63 |         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+   |
+
+Found 61 errors (35 fixed, 26 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

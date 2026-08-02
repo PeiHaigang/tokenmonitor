@@ -1,0 +1,122 @@
+"""Application coordinator: wires window, tray, timer and dialogs (spec §7, §10)."""
+
+from __future__ import annotations
+
+import logging
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication
+
+from ai_token_monitor.application.commands import AppCommands
+from ai_token_monitor.application.snapshot_service import SnapshotService
+from ai_token_monitor.domain.config import AppSettings
+from ai_token_monitor.infrastructure.settings_store import SettingsStore
+from ai_token_monitor.presentation.dialogs.about_dialog import AboutDialog
+from ai_token_monitor.presentation.themes.theme import apply_theme
+from ai_token_monitor.presentation.tray.tray_icon import TrayIcon
+from ai_token_monitor.presentation.viewmodels.main_window_vm import MainWindowViewModel
+from ai_token_monitor.presentation.windows.main_window import MainWindow
+from ai_token_monitor.presentation.windows.settings_window import SettingsWindow
+
+
+class App:
+    def __init__(
+        self,
+        qt_app: QApplication,
+        commands: AppCommands,
+        settings_store: SettingsStore,
+        snapshots: SnapshotService,
+        logger: logging.Logger,
+        paths: object,
+        start_hidden: bool = False,
+    ) -> None:
+        self.qt_app = qt_app
+        self.commands = commands
+        self.settings_store = settings_store
+        self.snapshots = snapshots
+        self.logger = logger
+        self.paths = paths
+        self._settings = commands.settings
+        self._settings_window: SettingsWindow | None = None
+
+        qt_app.setQuitOnLastWindowClosed(False)
+        apply_theme(qt_app, self._settings.theme)
+
+        self.vm = MainWindowViewModel(commands, snapshots, self._settings)
+        self.window = MainWindow(
+            vm=self.vm,
+            commands=commands,
+            snapshots=snapshots,
+            settings=self._settings,
+            on_open_settings=self._open_settings,
+            on_open_about=self._open_about,
+            on_hide=self._hide,
+        )
+        self.tray = TrayIcon(
+            parent=self.window,
+            on_toggle=self._toggle,
+            on_refresh=self._refresh_now,
+            on_settings=self._open_settings,
+            on_about=self._open_about,
+            on_quit=self._quit,
+        )
+
+        commands.add_refresh_listener(self._on_refresh_emitted)
+
+        self._timer = QTimer()
+        self._timer.timeout.connect(self._refresh_now)
+        self._start_timer()
+
+        self.tray.show()
+        if start_hidden or self._settings.start_hidden:
+            self.window.set_visible(False)
+        else:
+            self.window.set_visible(True)
+
+        self._refresh_now()
+
+    # -- refresh loop ---------------------------------------------------
+    def _start_timer(self) -> None:
+        ms = int(self._settings.refresh_interval_minutes * 60 * 1000)
+        self._timer.start(ms)
+
+    def _refresh_now(self) -> None:
+        self.vm.refresh()
+
+    def _on_refresh_emitted(self, _snapshots) -> None:
+        self.window._update_footer()
+        self._update_tray_tooltip()
+
+    def _update_tray_tooltip(self) -> None:
+        last = self.commands.last_refresh()
+        text = f"AI Token Monitor\n上次刷新: {last.strftime('%H:%M:%S') if last else '—'}"
+        self.tray.set_tooltip(text)
+
+    # -- window visibility ---------------------------------------------
+    def _toggle(self) -> None:
+        if self.window.isVisible():
+            self.window.set_visible(False)
+        else:
+            self.window.set_visible(True)
+
+    def _hide(self) -> None:
+        self.window.set_visible(False)
+
+    # -- dialogs --------------------------------------------------------
+    def _open_settings(self, _provider_id: str | None = None) -> None:
+        self._settings_window = SettingsWindow(self.commands, parent=self.window)
+        self._settings_window.applied.connect(self._on_settings_applied)
+        self._settings_window.exec()
+
+    def _on_settings_applied(self, settings: AppSettings) -> None:
+        self._settings = settings
+        self.vm._settings = settings
+        self.window.apply_settings(settings)
+        self._start_timer()
+
+    def _open_about(self) -> None:
+        AboutDialog(self.window).exec()
+
+    def _quit(self) -> None:
+        self.logger.info("quit requested")
+        self.qt_app.quit()
