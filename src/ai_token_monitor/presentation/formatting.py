@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 from decimal import Decimal
 
 _CURRENCY_SYMBOLS = {
@@ -46,13 +47,13 @@ def format_credits(value: Decimal | None, places: int = 0) -> str:
     return f"{value:,.{places}f}"
 
 
-def short_time(dt) -> str:
+def short_time(dt: datetime.datetime | None) -> str:
     if dt is None:
         return "—"
     return dt.strftime("%H:%M")
 
 
-def short_datetime(dt) -> str:
+def short_datetime(dt: datetime.datetime | None) -> str:
     if dt is None:
         return "—"
     return dt.strftime("%m-%d %H:%M")

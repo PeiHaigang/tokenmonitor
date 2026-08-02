@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
+
 from ai_token_monitor.domain.config import ProviderConfig
 from ai_token_monitor.domain.enums import MetricKind, ProviderState, ProviderType
 from ai_token_monitor.domain.models import ProviderSnapshot, QuotaWindow
@@ -134,30 +136,65 @@ class ProviderCardViewModel:
         return f"↑{format_int(s.input_tokens)}  ↓{format_int(s.output_tokens)}"
 
     def progress(self) -> int:
+        """Return the *remaining* progress percent (0-100), or -1 to hide.
+
+        UI 约定：进度条和百分比始终显示「剩余」语义。
+        - 套餐/额度 (CREDITS) → 剩余百分比
+        - 用量 (USAGE) → 剩余百分比
+        - 预算 (BUDGET) → 剩余预算百分比
+        """
         s = self.snapshot
+        # 优先：从 quota_windows 取剩余（更精确）
+        for w in s.quota_windows:
+            if w.remaining is not None:
+                try:
+                    return max(0, min(100, int(float(w.remaining))))
+                except (ValueError, TypeError):
+                    continue
+            if w.usage_percent is not None:
+                return max(0, min(100, int(100 - w.usage_percent)))
+            if (
+                w.limit is not None
+                and w.used is not None
+                and float(w.limit) > 0
+            ):
+                try:
+                    used = float(w.used)
+                    limit = float(w.limit)
+                    return max(0, min(100, int((limit - used) / limit * 100)))
+                except (ValueError, TypeError, ArithmeticError):
+                    continue
+        # Fallback：snapshot.usage_percent
         if s.usage_percent is not None:
-            return max(0, min(100, int(s.usage_percent)))
+            return max(0, min(100, int(100 - s.usage_percent)))
+        # 预算
+        budget = s.budget
         budget_ok = (
-            s.metric_kind == MetricKind.BUDGET
-            and s.budget is not None
-            and s.period_cost is not None
-            and s.budget > 0
+            s.metric_kind == MetricKind.BUDGET and budget is not None and budget > 0
         )
         if budget_ok:
-            assert s.period_cost is not None
-            assert s.budget is not None
-            return max(0, min(100, int(float(s.period_cost / s.budget * 100))))
+            assert budget is not None
+            if s.remaining_budget is not None:
+                try:
+                    return max(
+                        0,
+                        min(100, int(float(s.remaining_budget / budget * 100))),
+                    )
+                except (ValueError, TypeError, ArithmeticError):
+                    pass
+            if s.period_cost is not None:
+                try:
+                    rem = budget - s.period_cost
+                    return max(0, min(100, int(float(rem / budget * 100))))
+                except (ValueError, TypeError, ArithmeticError):
+                    pass
         return -1  # hidden
 
     def quota_rows(self) -> list[tuple[str, str, int]]:
         rows = []
         for w in self.snapshot.quota_windows:
-            pct = w.usage_percent
-            if pct is None and w.limit is not None and w.used is not None and w.limit > 0:
-                assert w.used is not None
-                assert w.limit is not None
-                pct = float(w.used / w.limit * 100)
-
+            # 进度条展示剩余比例（与 progress() 保持一致语义）
+            pct = self._quota_remaining_percent(w)
             if self._is_codex():
                 text = self._format_codex_quota_text(w)
             else:
@@ -167,17 +204,75 @@ class ProviderCardViewModel:
             rows.append((w.display_name, text, max(0, min(100, int(pct or 0)))))
         return rows
 
-    def _format_codex_quota_text(self, w: QuotaWindow) -> str:
-        """Format Codex quota row: 已用 X% — 剩余 Y% — 重置..."""
-        parts = []
-        if w.usage_percent is not None:
-            parts.append(f"已用 {w.usage_percent:.1f}%")
+    @staticmethod
+    def _quota_remaining_percent(w: QuotaWindow) -> float | None:
+        """Return remaining percent (0-100) of a single QuotaWindow, or None."""
         if w.remaining is not None:
-            parts.append(f"剩余 {w.remaining:.1f}%")
+            try:
+                return float(w.remaining)
+            except (ValueError, TypeError):
+                pass
+        if w.usage_percent is not None:
+            return max(0.0, 100.0 - float(w.usage_percent))
+        if w.limit is not None and w.used is not None and float(w.limit) > 0:
+            try:
+                used = float(w.used)
+                limit = float(w.limit)
+                return max(0.0, (limit - used) / limit * 100)
+            except (ValueError, TypeError, ArithmeticError):
+                return None
+        return None
+
+    def remaining_percent_text(self) -> str:
+        """紧凑版专用：返回当前主套餐窗口的「剩余 X.X%」文本。
+
+        不显示 token 数字，符合 status_bar 紧凑布局的诉求。
+        """
+        s = self.snapshot
+        if s.state in (ProviderState.NOT_CONFIGURED, ProviderState.LOADING):
+            return "—"
+        # 优先：quota_windows[0]
+        for w in s.quota_windows:
+            pct = self._quota_remaining_percent(w)
+            if pct is not None:
+                return f"剩余 {pct:.1f}%"
+        # Fallback：snapshot.usage_percent
+        if s.usage_percent is not None:
+            return f"剩余 {100 - s.usage_percent:.1f}%"
+        # 预算
+        if (
+            s.metric_kind == MetricKind.BUDGET
+            and s.budget is not None
+            and s.budget > 0
+        ):
+            if s.remaining_budget is not None:
+                try:
+                    return (
+                        f"剩余 {float(s.remaining_budget / s.budget * 100):.1f}%"
+                    )
+                except (ValueError, TypeError, ArithmeticError):
+                    pass
+            if s.period_cost is not None:
+                try:
+                    rem = s.budget - s.period_cost
+                    return f"剩余 {float(rem / s.budget * 100):.1f}%"
+                except (ValueError, TypeError, ArithmeticError):
+                    pass
+        return "—"
+
+    def _format_codex_quota_text(self, w: QuotaWindow) -> str:
+        """Format Codex quota row: 剩余 Y% — 重置..."""
+        parts: list[str] = []
+        if w.remaining is not None:
+            with suppress(ValueError, TypeError):
+                parts.append(f"剩余 {float(w.remaining):.1f}%")
+        elif w.usage_percent is not None:
+            parts.append(f"剩余 {100 - w.usage_percent:.1f}%")
         if w.reset_at is not None:
             parts.append(f"重置 {short_time(w.reset_at)}")
         if not parts and w.used is not None:
-            return f"{w.used:.1f}%"
+            with suppress(ValueError, TypeError):
+                return f"已用 {float(w.used):.1f}%"
         return " — ".join(parts) if parts else "—"
 
     def _is_codex(self) -> bool:

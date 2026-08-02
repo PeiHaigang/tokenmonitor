@@ -163,7 +163,9 @@ class ProviderEditorDialog(QDialog):
         # Codex 通过本地 codex app-server 通信，无需 API Key、URL 等配置
         self._key.setVisible(not is_codex)
         self._base.setVisible(is_custom or is_qoder or is_anthropic or is_openai)
-        self._org.setVisible(is_openai or (is_qoder and self._vm.get_field("account_mode") == "teams"))
+        self._org.setVisible(
+            is_openai or (is_qoder and self._vm.get_field("account_mode") == "teams")
+        )
         self._member.setVisible(is_qoder and self._vm.get_field("account_mode") == "teams")
         self._account_mode.setVisible(is_qoder)
         self._manual.setVisible(is_qoder and self._vm.get_field("account_mode") == "personal")

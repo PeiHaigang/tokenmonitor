@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from ai_token_monitor.application.commands import AppCommands
-from ai_token_monitor.domain.enums import ThemePreference
+from ai_token_monitor.domain.enums import StatusBarEdge, ThemePreference
 from ai_token_monitor.infrastructure.autostart import disable as autostart_disable
 from ai_token_monitor.infrastructure.autostart import enable as autostart_enable
 from ai_token_monitor.infrastructure.autostart import is_enabled as autostart_enabled
@@ -37,6 +37,14 @@ _THEME_MAP = {
     "深色": ThemePreference.DARK,
 }
 _THEME_INV = {v: k for k, v in _THEME_MAP.items()}
+
+_EDGE_LABELS = {
+    StatusBarEdge.TOP: "顶部",
+    StatusBarEdge.BOTTOM: "底部",
+    StatusBarEdge.LEFT: "左侧",
+    StatusBarEdge.RIGHT: "右侧",
+}
+_EDGE_INV = {v: k for k, v in _EDGE_LABELS.items()}
 
 
 class SettingsWindow(QDialog):
@@ -98,13 +106,20 @@ class SettingsWindow(QDialog):
 
         self._always_top = QCheckBox("始终置顶")
         self._lock = QCheckBox("锁定位置")
-        self._compact = QCheckBox("紧凑模式")
+        self._status_bar = QCheckBox("显示状态栏")
+        self._status_edge = QComboBox()
+        self._status_edge.addItems(list(_EDGE_LABELS.values()))
+        self._status_carousel = QSpinBox()
+        self._status_carousel.setRange(2, 30)
+        self._status_carousel.setSuffix(" 秒")
         self._proxy = QCheckBox("使用系统代理")
         self._autostart = QCheckBox("开机自启")
         self._autostart.setEnabled(autostart_enabled() or True)  # always enabled on Windows
         form.addRow(self._always_top)
         form.addRow(self._lock)
-        form.addRow(self._compact)
+        form.addRow(self._status_bar)
+        form.addRow("状态栏位置", self._status_edge)
+        form.addRow("轮播间隔", self._status_carousel)
         form.addRow(self._proxy)
         form.addRow(self._autostart)
 
@@ -148,7 +163,9 @@ class SettingsWindow(QDialog):
         self._decimal.setValue(d.decimal_places)
         self._always_top.setChecked(d.always_on_top)
         self._lock.setChecked(d.lock_position)
-        self._compact.setChecked(d.compact_mode)
+        self._status_bar.setChecked(d.status_bar_enabled)
+        self._status_edge.setCurrentText(_EDGE_LABELS.get(d.status_bar_edge, "顶部"))
+        self._status_carousel.setValue(d.status_bar_carousel_seconds)
         self._proxy.setChecked(d.use_system_proxy)
         self._autostart.setChecked(d.start_with_windows)
         self._timeout.setValue(int(d.network_timeout_seconds))
@@ -170,7 +187,9 @@ class SettingsWindow(QDialog):
             decimal_places=self._decimal.value(),
             always_on_top=self._always_top.isChecked(),
             lock_position=self._lock.isChecked(),
-            compact_mode=self._compact.isChecked(),
+            status_bar_enabled=self._status_bar.isChecked(),
+            status_bar_edge=_EDGE_INV[self._status_edge.currentText()],
+            status_bar_carousel_seconds=self._status_carousel.value(),
             use_system_proxy=self._proxy.isChecked(),
             start_with_windows=self._autostart.isChecked(),
             network_timeout_seconds=float(self._timeout.value()),

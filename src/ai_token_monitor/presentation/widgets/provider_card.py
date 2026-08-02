@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QProgressBar,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
 )
 
@@ -30,6 +31,9 @@ class ProviderCard(QFrame):
         super().__init__(parent)
         self.setObjectName("Card")
         self.vm = vm
+        self.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+        )
         self._build_ui()
         self.update()
 
@@ -42,9 +46,14 @@ class ProviderCard(QFrame):
         header = QHBoxLayout()
         self._title = QLabel()
         self._title.setObjectName("Title")
+        self._title.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+        )
         self._status = QLabel()
-        header.addWidget(self._title)
-        header.addStretch(1)
+        self._status.setSizePolicy(
+            QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred
+        )
+        header.addWidget(self._title, 1)
         header.addWidget(self._status)
 
         self._menu_btn = QPushButton("⋮")
@@ -63,12 +72,17 @@ class ProviderCard(QFrame):
         # primary
         self._primary = QLabel()
         self._primary.setObjectName("Primary")
+        self._primary.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+        )
         self._primary_label = QLabel()
         self._primary_label.setObjectName("Secondary")
+        self._primary_label.setSizePolicy(
+            QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred
+        )
         prim = QHBoxLayout()
-        prim.addWidget(self._primary)
+        prim.addWidget(self._primary, 1)
         prim.addWidget(self._primary_label)
-        prim.addStretch(1)
         root.addLayout(prim)
 
         self._secondary = QLabel()
@@ -77,10 +91,14 @@ class ProviderCard(QFrame):
 
         self._progress = QProgressBar()
         self._progress.setTextVisible(False)
+        self._progress.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+        )
         root.addWidget(self._progress)
 
         self._quota = QVBoxLayout()
-        root.addLayout(self._quota)
+        self._quota.setSizeConstraint(QVBoxLayout.SizeConstraint.SetNoConstraint)
+        root.addLayout(self._quota, 1)
 
         self._tokens = QLabel()
         self._tokens.setObjectName("Secondary")
@@ -145,16 +163,35 @@ class ProviderCard(QFrame):
                 item.widget().deleteLater()
         for name, text, pct in vm.quota_rows():
             row = QHBoxLayout()
+            row.setSpacing(8)
+
             label = QLabel(name)
             label.setObjectName("Secondary")
+            label.setWordWrap(False)
+            label.setSizePolicy(
+                QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred
+            )
+            label.setMinimumWidth(40)
+            label.setToolTip(name)
+
             value = QLabel(text)
             value.setObjectName("Secondary")
+            value.setWordWrap(False)
+            value.setSizePolicy(
+                QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred
+            )
+            value.setMinimumWidth(50)
+            value.setToolTip(text)
+
             bar = QProgressBar()
             bar.setTextVisible(False)
             bar.setMaximum(100)
             bar.setValue(pct)
             bar.setFixedHeight(6)
+            bar.setSizePolicy(
+                QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+            )
             row.addWidget(label)
             row.addWidget(value)
-            row.addWidget(bar)
+            row.addWidget(bar, 1)
             self._quota.addLayout(row)

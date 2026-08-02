@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon, QWidget
@@ -25,23 +27,33 @@ class TrayIcon:
         self,
         parent: QWidget,
         *,
-        on_toggle: callable,
-        on_refresh: callable,
-        on_settings: callable,
-        on_about: callable,
-        on_quit: callable,
+        on_toggle: Callable[[], object],
+        on_refresh: Callable[[], object],
+        on_settings: Callable[[], object],
+        on_about: Callable[[], object],
+        on_quit: Callable[[], object],
     ) -> None:
         self._tray = QSystemTrayIcon(parent)
         self._tray.setIcon(_make_icon())
         self._tray.setToolTip("AI Token Monitor")
 
         menu = QMenu(parent)
-        menu.addAction(QAction("显示 / 隐藏", parent, triggered=on_toggle))
-        menu.addAction(QAction("立即刷新", parent, triggered=on_refresh))
-        menu.addAction(QAction("设置", parent, triggered=on_settings))
-        menu.addAction(QAction("关于", parent, triggered=on_about))
+        action_toggle = QAction("显示 / 隐藏", parent)
+        action_toggle.triggered.connect(on_toggle)
+        menu.addAction(action_toggle)
+        action_refresh = QAction("立即刷新", parent)
+        action_refresh.triggered.connect(on_refresh)
+        menu.addAction(action_refresh)
+        action_settings = QAction("设置", parent)
+        action_settings.triggered.connect(on_settings)
+        menu.addAction(action_settings)
+        action_about = QAction("关于", parent)
+        action_about.triggered.connect(on_about)
+        menu.addAction(action_about)
         menu.addSeparator()
-        menu.addAction(QAction("退出", parent, triggered=on_quit))
+        action_quit = QAction("退出", parent)
+        action_quit.triggered.connect(on_quit)
+        menu.addAction(action_quit)
         self._tray.setContextMenu(menu)
         self._tray.activated.connect(self._on_activated)
         self._on_toggle = on_toggle

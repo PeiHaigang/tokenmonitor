@@ -10,7 +10,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from ai_token_monitor.domain.enums import DockPosition, ThemePreference
+from ai_token_monitor.domain.enums import DockPosition, StatusBarEdge, ThemePreference
 
 
 class ProviderConfig(BaseModel):
@@ -39,6 +39,9 @@ class AppSettings(BaseModel):
     always_on_top: bool = True
     lock_position: bool = False
     dock_position: DockPosition = DockPosition.FREE
+    status_bar_enabled: bool = True
+    status_bar_edge: StatusBarEdge = StatusBarEdge.TOP
+    status_bar_carousel_seconds: int = Field(default=4, ge=2, le=30)
     opacity: float = Field(default=0.96, ge=0.70, le=1.0)
     start_with_windows: bool = False
     start_hidden: bool = False

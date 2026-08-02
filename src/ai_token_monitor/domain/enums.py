@@ -52,6 +52,14 @@ class DockPosition(StrEnum):
     BOTTOM_RIGHT = "bottom_right"
 
 
+class StatusBarEdge(StrEnum):
+    """Which screen edge the compact status bar docks to."""
+    TOP = "top"
+    BOTTOM = "bottom"
+    LEFT = "left"
+    RIGHT = "right"
+
+
 class ConnectionStatus(StrEnum):
     """Outcome of a connection test."""
 

@@ -1,4 +1,4 @@
-"""Application coordinator: wires window, tray, timer and dialogs (spec §7, §10)."""
+"""Application coordinator: wires window, tray, timer, status-bar and dialogs (spec §7, §10)."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from ai_token_monitor.presentation.dialogs.about_dialog import AboutDialog
 from ai_token_monitor.presentation.themes.theme import apply_theme
 from ai_token_monitor.presentation.tray.tray_icon import TrayIcon
 from ai_token_monitor.presentation.viewmodels.main_window_vm import MainWindowViewModel
+from ai_token_monitor.presentation.widgets.status_bar import StatusBarWindow
 from ai_token_monitor.presentation.windows.main_window import MainWindow
 from ai_token_monitor.presentation.windows.settings_window import SettingsWindow
 
@@ -61,6 +62,12 @@ class App:
             on_quit=self._quit,
         )
 
+        # Status-bar window (compact LCD dockable strip)
+        self.status_bar = StatusBarWindow(
+            edge=self._settings.status_bar_edge,
+            carousel_seconds=self._settings.status_bar_carousel_seconds,
+        )
+
         commands.add_refresh_listener(self._on_refresh_emitted)
 
         self._timer = QTimer()
@@ -72,6 +79,12 @@ class App:
             self.window.set_visible(False)
         else:
             self.window.set_visible(True)
+
+        # Show status bar if enabled
+        if self._settings.status_bar_enabled:
+            self.status_bar.show()
+        else:
+            self.status_bar.hide()
 
         self._refresh_now()
 
@@ -86,6 +99,7 @@ class App:
     def _on_refresh_emitted(self, _snapshots) -> None:
         self.window._update_footer()
         self._update_tray_tooltip()
+        self._update_status_bar()
 
     def _update_tray_tooltip(self) -> None:
         last = self.commands.last_refresh()
@@ -112,7 +126,21 @@ class App:
         self._settings = settings
         self.vm._settings = settings
         self.window.apply_settings(settings)
+        self._apply_status_bar_settings(settings)
         self._start_timer()
+
+    def _apply_status_bar_settings(self, settings: AppSettings) -> None:
+        if settings.status_bar_enabled:
+            self.status_bar.set_edge(settings.status_bar_edge)
+            self.status_bar.set_carousel_interval(settings.status_bar_carousel_seconds)
+            self.status_bar.show()
+        else:
+            self.status_bar.hide()
+        self._update_status_bar()
+
+    def _update_status_bar(self) -> None:
+        cards = self.vm.build_cards()
+        self.status_bar.set_cards(cards)
 
     def _open_about(self) -> None:
         AboutDialog(self.window).exec()

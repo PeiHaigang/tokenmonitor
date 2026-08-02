@@ -16,11 +16,9 @@ from PySide6.QtWidgets import (
 from ai_token_monitor.application.commands import AppCommands
 from ai_token_monitor.application.snapshot_service import SnapshotService
 from ai_token_monitor.domain.config import AppSettings
-from ai_token_monitor.presentation.behaviors.docking_behavior import DockingBehavior
 from ai_token_monitor.presentation.behaviors.drag_behavior import WindowDragBehavior
 from ai_token_monitor.presentation.dialogs.provider_editor import ProviderEditorDialog
 from ai_token_monitor.presentation.viewmodels.main_window_vm import MainWindowViewModel
-from ai_token_monitor.presentation.widgets.compact_widget import CompactWidget
 from ai_token_monitor.presentation.widgets.provider_card import ProviderCard
 
 
@@ -45,7 +43,6 @@ class MainWindow(QWidget):
         self._on_hide = on_hide
 
         self._cards: dict[str, ProviderCard] = {}
-        self._compact = settings.compact_mode
 
         self._init_window()
         self._build_ui()
@@ -69,7 +66,6 @@ class MainWindow(QWidget):
 
     def _install_behaviors(self) -> None:
         self._drag = WindowDragBehavior(self, lock_position=self._settings.lock_position)
-        self._dock = DockingBehavior(self, lock_position=self._settings.lock_position)
 
     # -- ui -------------------------------------------------------------
     def _build_ui(self) -> None:
@@ -88,14 +84,8 @@ class MainWindow(QWidget):
         self._card_layout.setSpacing(10)
         self._scroll.setWidget(self._card_container)
 
-        self._compact_widget = CompactWidget()
-        self._compact_widget.hide()
-
         root.addWidget(self._scroll, 1)
-        root.addWidget(self._compact_widget, 1)
         root.addWidget(self._build_footer())
-
-        self._apply_mode()
 
     def _build_header(self) -> QFrame:
         bar = QFrame()
@@ -168,9 +158,8 @@ class MainWindow(QWidget):
             card.edit_requested.connect(self._on_edit_provider)
             card.remove_requested.connect(self._on_remove_provider)
             self._cards[card_vm.provider_id] = card
-            self._card_layout.addWidget(card)
+            self._card_layout.addWidget(card, 1)
         self._card_layout.addStretch(1)
-        self._compact_widget.set_cards(cards)
         self._update_footer()
 
     def _update_footer(self) -> None:
@@ -193,19 +182,9 @@ class MainWindow(QWidget):
         self._commands.remove_provider(provider_id)
         self._rebuild()
 
-    # -- mode / settings application -----------------------------------
-    def _apply_mode(self) -> None:
-        if self._compact:
-            self._scroll.hide()
-            self._compact_widget.show()
-        else:
-            self._scroll.show()
-            self._compact_widget.hide()
-
+    # -- settings application -------------------------------------------
     def apply_settings(self, settings: AppSettings) -> None:
         self._settings = settings
-        self._compact = settings.compact_mode
-        self._apply_mode()
         self.setWindowOpacity(settings.opacity)
         flags = Qt.WindowType.FramelessWindowHint
         if settings.always_on_top:
@@ -213,13 +192,8 @@ class MainWindow(QWidget):
         self.setWindowFlags(flags)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self._drag.set_locked(settings.lock_position)
-        self._dock.set_locked(settings.lock_position)
         self.show()
         self._rebuild()
-
-    def toggle_compact(self) -> None:
-        self._compact = not self._compact
-        self._apply_mode()
 
     def set_visible(self, visible: bool) -> None:
         if visible:
