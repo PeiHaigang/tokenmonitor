@@ -188,6 +188,18 @@ class ProviderCardViewModel:
                     return max(0, min(100, int(float(rem / budget * 100))))
                 except (ValueError, TypeError, ArithmeticError):
                     pass
+        # 余额型 + 月度预算：用余额占预算比例作为剩余百分比
+        if (
+            s.metric_kind == MetricKind.BALANCE
+            and self.config.monthly_budget is not None
+            and self.config.monthly_budget > 0
+            and s.balance is not None
+        ):
+            try:
+                pct = int(float(s.balance / self.config.monthly_budget * 100))
+                return max(0, min(100, pct))
+            except (ValueError, TypeError, ArithmeticError):
+                pass
         return -1  # hidden
 
     def quota_rows(self) -> list[tuple[str, str, int]]:
@@ -258,6 +270,39 @@ class ProviderCardViewModel:
                     return f"剩余 {float(rem / s.budget * 100):.1f}%"
                 except (ValueError, TypeError, ArithmeticError):
                     pass
+        # 余额型 + 月度预算
+        if (
+            s.metric_kind == MetricKind.BALANCE
+            and self.config.monthly_budget is not None
+            and self.config.monthly_budget > 0
+            and s.balance is not None
+        ):
+            try:
+                return f"剩余 {float(s.balance / self.config.monthly_budget * 100):.1f}%"
+            except (ValueError, TypeError, ArithmeticError):
+                pass
+        return "—"
+
+    def compact_value_text(self) -> str:
+        """紧凑状态栏专用：返回要在 _value 显示的字符串。
+
+        BALANCE 类型 + 月度预算时：只显示余额（如 "¥15.00"），
+        百分比由进度条直观表示，避免文字过长导致叠压。
+        其他情况：纯百分比（如 "86%"）或 "—"。
+        """
+        s = self.snapshot
+        pct = self.progress()
+
+        # BALANCE + 月度预算：只显示余额，百分比交给进度条
+        if (
+            s.metric_kind == MetricKind.BALANCE
+            and self.config.monthly_budget is not None
+            and self.config.monthly_budget > 0
+        ):
+            return format_money(s.balance, s.currency, self.decimal_places)
+
+        if pct >= 0:
+            return f"{pct}%"
         return "—"
 
     def _format_codex_quota_text(self, w: QuotaWindow) -> str:

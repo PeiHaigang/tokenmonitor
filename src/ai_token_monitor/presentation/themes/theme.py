@@ -134,10 +134,86 @@ QLineEdit, QComboBox, QSpinBox {
 }
 """
 
-THEMES = {"dark": DARK_QSS, "light": LIGHT_QSS}
+# LCD / pixel-matrix theme: glowing phosphor green on near-black, monospace
+# segmented digits and chunked (segmented) progress bars. Fonts are bumped up
+# so the pixellated glyphs read clearly; the main window height is unchanged
+# (the scroll area absorbs taller cards).
+LCD_QSS = """
+QWidget {
+    background-color: #05080a;
+    color: #6dff7a;
+    font-family: "Courier New", "Lucida Console", "Consolas", monospace;
+    font-size: 13px;
+    font-weight: 700;
+}
+QFrame#Card {
+    background-color: #0a0f0c;
+    border: 2px solid #1c3a22;
+    border-radius: 4px;
+    outline: 0;
+}
+QFrame#Card[status="error"], QFrame#Card[status="unauthorized"],
+QFrame#Card[status="offline"], QFrame#Card[status="rate_limited"] {
+    border: 2px solid #6e1f1f;
+}
+QFrame#Card[status="loading"] {
+    border: 2px solid #1f4a6e;
+}
+QLabel#Title { font-size: 16px; font-weight: 700; color: #9dffb0; letter-spacing: 1px; }
+QLabel#Primary {
+    font-size: 24px; font-weight: 700; color: #39ff14;
+    letter-spacing: 1px;
+}
+QLabel#Secondary { color: #4fae5a; font-size: 13px; letter-spacing: 1px; }
+QLabel#ErrorText { color: #ff6b6b; font-size: 13px; letter-spacing: 1px; }
+QPushButton {
+    background-color: #0d1f12; border: 2px solid #1c3a22; border-radius: 4px;
+    padding: 5px 10px; color: #6dff7a; font-family: "Courier New", monospace;
+    font-size: 13px; font-weight: 700;
+}
+QPushButton:hover { background-color: #143019; border-color: #39ff14; color: #9dffb0; }
+QPushButton#Accent {
+    background-color: #143019; border: 2px solid #39ff14; color: #39ff14; font-weight: 700;
+}
+QPushButton#Icon {
+    background: transparent; border: none; padding: 2px;
+    color: #6dff7a; font-size: 14px;
+}
+QSlider::groove:horizontal {
+    height: 6px; border-radius: 0; background: #102015;
+}
+QSlider::handle:horizontal {
+    width: 14px; height: 14px; border-radius: 0; background: #39ff14;
+}
+QProgressBar {
+    border: 2px solid #1c3a22;
+    border-radius: 2px;
+    background: #0a140d;
+    height: 12px;
+    text-align: center;
+}
+QProgressBar::chunk {
+    background: #39ff14;
+    width: 14px;
+    margin-right: 4px;
+}
+QScrollArea { border: none; background: transparent; }
+QLineEdit, QComboBox, QSpinBox {
+    background: #0a140d; border: 2px solid #1c3a22; border-radius: 4px;
+    padding: 4px 6px; color: #6dff7a;
+    font-family: "Courier New", monospace; font-size: 13px; font-weight: 700;
+}
+QComboBox QAbstractItemView {
+    background: #0a140d; selection-background-color: #143019; color: #6dff7a;
+}
+"""
+
+THEMES = {"dark": DARK_QSS, "light": LIGHT_QSS, "lcd": LCD_QSS}
 
 
 def resolve_theme(preference: ThemePreference) -> str:
+    if preference == ThemePreference.LCD:
+        return "lcd"
     if preference == ThemePreference.LIGHT:
         return "light"
     if preference == ThemePreference.SYSTEM:

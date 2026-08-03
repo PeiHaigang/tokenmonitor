@@ -42,6 +42,7 @@ class ThemePreference(StrEnum):
     SYSTEM = "system"
     LIGHT = "light"
     DARK = "dark"
+    LCD = "lcd"
 
 
 class DockPosition(StrEnum):

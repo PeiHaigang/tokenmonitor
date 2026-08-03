@@ -35,6 +35,7 @@ _THEME_MAP = {
     "跟随系统": ThemePreference.SYSTEM,
     "浅色": ThemePreference.LIGHT,
     "深色": ThemePreference.DARK,
+    "液晶像素": ThemePreference.LCD,
 }
 _THEME_INV = {v: k for k, v in _THEME_MAP.items()}
 

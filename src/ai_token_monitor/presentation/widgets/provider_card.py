@@ -187,7 +187,6 @@ class ProviderCard(QFrame):
             bar.setTextVisible(False)
             bar.setMaximum(100)
             bar.setValue(pct)
-            bar.setFixedHeight(6)
             bar.setSizePolicy(
                 QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
             )

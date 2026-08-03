@@ -41,7 +41,7 @@ class App:
         self._settings_window: SettingsWindow | None = None
 
         qt_app.setQuitOnLastWindowClosed(False)
-        apply_theme(qt_app, self._settings.theme)
+        self._resolved_theme = apply_theme(qt_app, self._settings.theme)
 
         self.vm = MainWindowViewModel(commands, snapshots, self._settings)
         self.window = MainWindow(
@@ -67,6 +67,7 @@ class App:
             edge=self._settings.status_bar_edge,
             carousel_seconds=self._settings.status_bar_carousel_seconds,
         )
+        self.status_bar.apply_theme(self._resolved_theme)
 
         commands.add_refresh_listener(self._on_refresh_emitted)
 
@@ -126,6 +127,8 @@ class App:
         self._settings = settings
         self.vm._settings = settings
         self.window.apply_settings(settings)
+        self._resolved_theme = apply_theme(self.qt_app, settings.theme)
+        self.status_bar.apply_theme(self._resolved_theme)
         self._apply_status_bar_settings(settings)
         self._start_timer()
 

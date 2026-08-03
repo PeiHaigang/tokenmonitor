@@ -37,7 +37,6 @@ from ai_token_monitor.domain.enums import StatusBarEdge
 from ai_token_monitor.presentation.behaviors.edge_dock_behavior import (
     BAR_MIN_LENGTH,
     BAR_THICKNESS,
-    PROGRESS_BAR_LENGTH,
     EdgeDockBehavior,
 )
 from ai_token_monitor.presentation.viewmodels.provider_card_vm import (
@@ -51,20 +50,36 @@ _V_MARGINS = QMargins(8, 12, 8, 12)
 _V_SPACING = 6
 
 # Bar — expands to fill remaining space.
-_BAR_W = 96
-_BAR_H = 8
+_BAR_H = 12
 
-# LCD palette ----------------------------------------------------------------
-_BG_TOP = "#050a14"
-_BG_BOTTOM = "#0a101c"
-_BEZEL_OUTER = "#1a3a5a"
-_BEZEL_INNER = "#2a5a8a"
-_TEXT_NAME = "#5cb8d6"   # phosphor cyan (provider label)
-_TEXT_VALUE = "#00ffaa"  # phosphor green (digit readout)
-_BAR_BG = "#080c14"
-_BAR_BORDER = "#1a2840"
-_BAR_CHUNK_A = "#00cc88"
-_BAR_CHUNK_B = "#5cffd0"
+# Palette sets keyed by theme name. LCD theme uses phosphor-green pixel
+# matrix style; the default palette is the original cyan/teal bead.
+_PALETTES: dict[str, dict[str, str]] = {
+    "default": {
+        "bg_top": "#050a14",
+        "bg_bottom": "#0a101c",
+        "bezel_outer": "#1a3a5a",
+        "bezel_inner": "#2a5a8a",
+        "text_name": "#5cb8d6",
+        "text_value": "#00ffaa",
+        "bar_bg": "#080c14",
+        "bar_border": "#1a2840",
+        "bar_chunk_a": "#00cc88",
+        "bar_chunk_b": "#5cffd0",
+    },
+    "lcd": {
+        "bg_top": "#05080a",
+        "bg_bottom": "#0a0f0c",
+        "bezel_outer": "#1c3a22",
+        "bezel_inner": "#2c5a32",
+        "text_name": "#9dffb0",
+        "text_value": "#39ff14",
+        "bar_bg": "#0a140d",
+        "bar_border": "#1c3a22",
+        "bar_chunk_a": "#39ff14",
+        "bar_chunk_b": "#39ff14",
+    },
+}
 
 
 def _monospace_font(pixel_size: int, bold: bool) -> QFont:
@@ -73,6 +88,9 @@ def _monospace_font(pixel_size: int, bold: bool) -> QFont:
     f.setPixelSize(pixel_size)
     f.setBold(bold)
     return f
+
+
+_LCD_FONT = "Courier New"
 
 
 class StatusBarWindow(QWidget):
@@ -88,6 +106,13 @@ class StatusBarWindow(QWidget):
         self._carousel_seconds = carousel_seconds
         self._cards: list[ProviderCardViewModel] = []
         self._index = 0
+        self._theme_key: str = "default"
+        self._palettes: dict[str, dict[str, str]] = _PALETTES
+        self._pal: dict[str, str] = _PALETTES["default"]
+        self._name_size: int = 11
+        self._value_size: int = 14
+        self._bar_height: int = _BAR_H
+        self._segmented: bool = False
 
         self._init_window()
         self._build_ui()
@@ -99,6 +124,39 @@ class StatusBarWindow(QWidget):
         self._carousel_timer = QTimer(self)
         self._carousel_timer.timeout.connect(self._advance)
         self._carousel_timer.setInterval(carousel_seconds * 1000)
+
+    def apply_theme(self, theme_key: str) -> None:
+        """Switch palette, font size, and bar style to match the main app theme.
+
+        Updates existing child widgets in place — the layout is never rebuilt,
+        so the single docked window stays put (no duplicate/blank windows).
+        """
+        key = theme_key if theme_key in self._palettes else "default"
+        self._theme_key = key
+        self._pal = self._palettes[key]
+        if key == "lcd":
+            name_size, value_size, bar_height, segmented = 12, 16, 16, True
+            font_family = "Courier New"
+        else:
+            name_size, value_size, bar_height, segmented = 11, 14, _BAR_H, False
+            font_family = "Consolas"
+        self._name_size = name_size
+        self._value_size = value_size
+        self._bar_height = bar_height
+        self._segmented = segmented
+
+        # Update sub-widgets in place.
+        self._dot._pal = self._pal
+        self._name.set_font(pixel_size=name_size, font_family=font_family)
+        self._name.set_color(QColor(self._pal["text_name"]))
+        self._value.set_font(pixel_size=value_size, font_family=font_family)
+        self._value.set_color(QColor(self._pal["text_value"]))
+        self._bar.apply_palette(
+            palette=self._pal, segmented=segmented, bar_height=bar_height
+        )
+        self._show_current()
+        self.update()
+
 
     # -- window setup ---------------------------------------------------
     def _init_window(self) -> None:
@@ -124,52 +182,62 @@ class StatusBarWindow(QWidget):
         layout.setContentsMargins(_H_MARGINS)
         layout.setSpacing(_H_SPACING)
 
-        self._dot = _DotIndicator()
+        self._dot = _DotIndicator(palette=self._pal)
         self._name = _LCDText(
             text="—",
-            color=QColor(_TEXT_NAME),
-            pixel_size=11,
+            color=QColor(self._pal["text_name"]),
+            pixel_size=self._name_size,
             bold=True,
+            font_family=(
+                "Courier New" if self._theme_key == "lcd" else "Consolas"
+            ),
         )
         self._value = _LCDText(
             text="—",
-            color=QColor(_TEXT_VALUE),
-            pixel_size=14,
+            color=QColor(self._pal["text_value"]),
+            pixel_size=self._value_size,
             bold=True,
+            font_family=(
+                "Courier New" if self._theme_key == "lcd" else "Consolas"
+            ),
         )
-        self._bar = _LCDBar()
-        self._bar.setFixedWidth(PROGRESS_BAR_LENGTH)  # 进度条固定为当前约5倍长，不随文字挤压
+        self._bar = _LCDBar(
+            palette=self._pal,
+            segmented=self._segmented,
+            bar_height=self._bar_height,
+        )
+        # 进度条不再固定宽度，由 Expanding 策略占满左侧剩余空间。
 
-        # 左半：圆点 + 名称(吃掉剩余) + 百分比(按内容宽度，不被压缩)
-        left = QHBoxLayout()
-        left.setContentsMargins(0, 0, 0, 0)
-        left.setSpacing(_H_SPACING)
-        left.addWidget(self._dot)
-        left.addWidget(self._name, 1)   # 名称 Expanding，吃掉左侧剩余宽度
-        left.addWidget(self._value)     # 百分比按内容宽度，不拉伸也不压缩
-        layout.addLayout(left)           # 左半：文字区按真实所需宽度分配
-        layout.addSpacing(10)
-        layout.addWidget(self._bar)      # 右半：进度条固定宽度(PROGRESS_BAR_LENGTH)
+        # 水平布局：圆点 + 名称(按内容) + 数值(按内容) + 间距 + 进度条(占满剩余)
+        layout.addWidget(self._dot)
+        layout.addWidget(self._name)
+        layout.addWidget(self._value)
+        layout.addSpacing(6)
+        layout.addWidget(self._bar)
 
     def _build_vertical(self) -> None:
         layout = QVBoxLayout(self)
         layout.setContentsMargins(_V_MARGINS)
         layout.setSpacing(_V_SPACING)
 
-        self._dot = _DotIndicator()
+        self._dot = _DotIndicator(palette=self._pal)
         self._name = _LCDText(
             text="—",
-            color=QColor(_TEXT_NAME),
-            pixel_size=11,
+            color=QColor(self._pal["text_name"]),
+            pixel_size=self._name_size,
             bold=True,
         )
         self._value = _LCDText(
             text="—",
-            color=QColor(_TEXT_VALUE),
-            pixel_size=14,
+            color=QColor(self._pal["text_value"]),
+            pixel_size=self._value_size,
             bold=True,
         )
-        self._bar = _LCDBar()
+        self._bar = _LCDBar(
+            palette=self._pal,
+            segmented=self._segmented,
+            bar_height=self._bar_height,
+        )
 
         hdr = QHBoxLayout()
         hdr.setSpacing(_H_SPACING)
@@ -192,8 +260,8 @@ class StatusBarWindow(QWidget):
         rect = self.rect()
         # Vertical gradient (deep navy → near-black)
         grad = QLinearGradient(0, 0, 0, rect.height())
-        grad.setColorAt(0.0, QColor(_BG_TOP))
-        grad.setColorAt(1.0, QColor(_BG_BOTTOM))
+        grad.setColorAt(0.0, QColor(self._pal["bg_top"]))
+        grad.setColorAt(1.0, QColor(self._pal["bg_bottom"]))
         p.fillRect(rect, grad)
         # Subtle horizontal scan lines
         p.setPen(QPen(QColor(255, 255, 255, 8), 1))
@@ -201,10 +269,10 @@ class StatusBarWindow(QWidget):
         for y in range(rect.y(), rect.bottom() + 1, step):
             p.drawLine(rect.x(), y, rect.right(), y)
         # Outer bezel
-        p.setPen(QPen(QColor(_BEZEL_OUTER), 1))
+        p.setPen(QPen(QColor(self._pal["bezel_outer"]), 1))
         p.drawRect(rect.adjusted(0, 0, -1, -1))
         # Inner bezel highlight (1px inset)
-        p.setPen(QPen(QColor(_BEZEL_INNER), 1))
+        p.setPen(QPen(QColor(self._pal["bezel_inner"]), 1))
         p.drawRect(rect.adjusted(1, 1, -2, -2))
 
     # -- public API -----------------------------------------------------
@@ -284,10 +352,10 @@ class StatusBarWindow(QWidget):
         vm = self._cards[self._index]
         self._dot.set_color(QColor(vm.status_color()))
 
-        # 仅显示 provider_type（如 "codex"），不再带 "账户" 等用户自定义后缀
+        # 仅显示 provider_type（如 "deepseek"），不再带 "账户" 等用户自定义后缀
         self._name.setText(vm.config.provider_type)
-        # 仅显示数字 + %（如 "86%"），不再带 "剩余" 前缀
-        self._value.setText(self._format_percent(vm.progress()))
+        # 用 ViewModel 提供的紧凑文本（余额型会显示 "¥15.00  60%"）
+        self._value.setText(vm.compact_value_text())
 
         pct = vm.progress()
         if pct >= 0:
@@ -307,9 +375,14 @@ class StatusBarWindow(QWidget):
 class _DotIndicator(QWidget):
     """Tiny status dot — painted as a filled circle with phosphor halo."""
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        palette: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(parent)
-        self._color = QColor("#00ffaa")
+        self._pal = palette or _PALETTES["default"]
+        self._color = QColor(self._pal["text_value"])
         self.setFixedSize(10, 14)
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
 
@@ -343,12 +416,14 @@ class _LCDText(QWidget):
         pixel_size: int,
         bold: bool = True,
         parent: QWidget | None = None,
+        font_family: str = "Consolas",
     ) -> None:
         super().__init__(parent)
         self._text = text
         self._color = color
         self._pixel_size = pixel_size
         self._bold = bold
+        self._font_family = font_family
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         # 水平 Preferred：按内容宽度显示，布局不会把它压缩到 0 导致文字裁切
         self.setSizePolicy(
@@ -365,8 +440,29 @@ class _LCDText(QWidget):
     def text(self) -> str:
         return self._text
 
+    def set_color(self, color: QColor) -> None:
+        self._color = color
+        self.update()
+
+    def set_font(
+        self,
+        pixel_size: int | None = None,
+        font_family: str | None = None,
+    ) -> None:
+        if pixel_size is not None:
+            self._pixel_size = pixel_size
+        if font_family is not None:
+            self._font_family = font_family
+        # 字体尺寸变化后刷新最小宽度，确保完整显示
+        self.setMinimumWidth(self.sizeHint().width())
+        self.update()
+
     def _font(self) -> QFont:
-        return _monospace_font(self._pixel_size, self._bold)
+        f = QFont(self._font_family)
+        f.setStyleHint(QFont.StyleHint.Monospace)
+        f.setPixelSize(self._pixel_size)
+        f.setBold(self._bold)
+        return f
 
     def sizeHint(self) -> QSize:  # noqa: N802
         # 用文本本身的宽度，避免固定 "0" 样本导致裁剪/叠压
@@ -382,6 +478,8 @@ class _LCDText(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         p.setFont(self._font())
+        # Clip to widget rect so overflow never paints into adjacent widgets.
+        p.setClipRect(self.rect())
         # 右侧预留 2px 缓冲，避免发光偏移绘制被裁切
         rect = self.rect().adjusted(0, 0, -2, 0)
         align = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
@@ -401,12 +499,26 @@ class _LCDText(QWidget):
 
 
 class _LCDBar(QWidget):
-    """Fixed-size LCD progress bar with chunk gradient and top highlight."""
+    """Fixed-size LCD progress bar.
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    In default (cyan) theme it draws a rounded gradient chunk with a top
+    highlight. In LCD (pixel-matrix) theme it draws discrete square segments
+    with visible gaps to evoke a 7-segment / LED bar.
+    """
+
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        palette: dict[str, str] | None = None,
+        segmented: bool = False,
+        bar_height: int = _BAR_H,
+    ) -> None:
         super().__init__(parent)
         self._value = 0
-        self.setFixedHeight(_BAR_H)
+        self._pal = palette or _PALETTES["default"]
+        self._segmented = segmented
+        self._bar_height = bar_height
+        self.setFixedHeight(self._bar_height)
         self.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
         )
@@ -416,13 +528,49 @@ class _LCDBar(QWidget):
         self._value = max(0, min(100, int(value)))
         self.update()
 
+    def apply_palette(
+        self,
+        palette: dict[str, str],
+        segmented: bool,
+        bar_height: int,
+    ) -> None:
+        self._pal = palette
+        self._segmented = segmented
+        self._bar_height = bar_height
+        self.setFixedHeight(bar_height)
+        self.update()
+
     def paintEvent(self, event: QPaintEvent) -> None:  # noqa: N802
         p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         rect = self.rect()
+        if self._segmented:
+            # Pixel-matrix style: outline + discrete square segments.
+            p.setPen(QPen(QColor(self._pal["bar_border"]), 1))
+            p.setBrush(QColor(self._pal["bar_bg"]))
+            p.drawRect(rect.adjusted(0, 0, -1, -1))
+            if self._value <= 0:
+                return
+            inner = rect.adjusted(2, 2, -2, -2)
+            if inner.width() <= 0 or inner.height() <= 0:
+                return
+            seg_w = 6
+            gap = 3
+            total = seg_w + gap
+            seg_count = min(
+                inner.width() // total, max(1, self._value * 10 // 100)
+            )
+            seg_h = inner.height()
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(self._pal["bar_chunk_a"]))
+            for i in range(seg_count):
+                x = inner.x() + i * total
+                p.drawRect(x, inner.y(), seg_w, seg_h)
+            return
+        # Default rounded gradient style.
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         # Background bezel
-        p.setPen(QPen(QColor(_BAR_BORDER), 1))
-        p.setBrush(QColor(_BAR_BG))
+        p.setPen(QPen(QColor(self._pal["bar_border"]), 1))
+        p.setBrush(QColor(self._pal["bar_bg"]))
         p.drawRoundedRect(rect.adjusted(0, 0, -1, -1), 3, 3)
         # Filled chunk
         if self._value > 0:
@@ -432,9 +580,9 @@ class _LCDBar(QWidget):
             if chunk.width() <= 0:
                 return
             grad = QLinearGradient(chunk.x(), 0, chunk.right(), 0)
-            grad.setColorAt(0.0, QColor(_BAR_CHUNK_A))
-            grad.setColorAt(0.5, QColor(_BAR_CHUNK_B))
-            grad.setColorAt(1.0, QColor(_BAR_CHUNK_A))
+            grad.setColorAt(0.0, QColor(self._pal["bar_chunk_a"]))
+            grad.setColorAt(0.5, QColor(self._pal["bar_chunk_b"]))
+            grad.setColorAt(1.0, QColor(self._pal["bar_chunk_a"]))
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(grad)
             p.drawRoundedRect(chunk, 1, 1)
