@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -29,9 +32,10 @@ class MainWindow(QWidget):
         commands: AppCommands,
         snapshots: SnapshotService,
         settings: AppSettings,
-        on_open_settings,
-        on_open_about,
-        on_hide,
+        on_open_settings: Callable[[], None],
+        on_open_about: Callable[[], None],
+        on_open_stats: Callable[[], None],
+        on_hide: Callable[[], None],
     ) -> None:
         super().__init__()
         self.vm = vm
@@ -40,6 +44,7 @@ class MainWindow(QWidget):
         self._settings = settings
         self._on_open_settings = on_open_settings
         self._on_open_about = on_open_about
+        self._on_open_stats = on_open_stats
         self._on_hide = on_hide
 
         self._cards: dict[str, ProviderCard] = {}
@@ -110,6 +115,12 @@ class MainWindow(QWidget):
         self._btn_hide.setFixedSize(26, 26)
         self._btn_hide.clicked.connect(self._on_hide)
 
+        self._btn_stats = QPushButton("📊")
+        self._btn_stats.setObjectName("Icon")
+        self._btn_stats.setFixedSize(26, 26)
+        self._btn_stats.setToolTip("使用统计")
+        self._btn_stats.clicked.connect(self._on_open_stats)
+
         self._btn_close = QPushButton("✕")
         self._btn_close.setObjectName("Icon")
         self._btn_close.setFixedSize(26, 26)
@@ -118,6 +129,7 @@ class MainWindow(QWidget):
         layout.addWidget(title)
         layout.addStretch(1)
         layout.addWidget(self._btn_refresh)
+        layout.addWidget(self._btn_stats)
         layout.addWidget(self._btn_settings)
         layout.addWidget(self._btn_hide)
         layout.addWidget(self._btn_close)
@@ -149,8 +161,8 @@ class MainWindow(QWidget):
         # clear
         while self._card_layout.count():
             item = self._card_layout.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
+            if item.widget():  # type: ignore[union-attr]
+                item.widget().deleteLater()  # type: ignore[union-attr]
         self._cards.clear()
         for card_vm in cards:
             card = ProviderCard(card_vm, self._card_container)
@@ -194,6 +206,10 @@ class MainWindow(QWidget):
         self._drag.set_locked(settings.lock_position)
         self.show()
         self._rebuild()
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        """Double-click the compact window to open the stats window."""
+        self._on_open_stats()
 
     def set_visible(self, visible: bool) -> None:
         if visible:

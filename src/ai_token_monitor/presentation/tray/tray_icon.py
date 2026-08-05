@@ -31,6 +31,7 @@ class TrayIcon:
         on_refresh: Callable[[], object],
         on_settings: Callable[[], object],
         on_about: Callable[[], object],
+        on_stats: Callable[[], object],
         on_quit: Callable[[], object],
     ) -> None:
         self._tray = QSystemTrayIcon(parent)
@@ -44,6 +45,9 @@ class TrayIcon:
         action_refresh = QAction("立即刷新", parent)
         action_refresh.triggered.connect(on_refresh)
         menu.addAction(action_refresh)
+        action_stats = QAction("使用统计", parent)
+        action_stats.triggered.connect(on_stats)
+        menu.addAction(action_stats)
         action_settings = QAction("设置", parent)
         action_settings.triggered.connect(on_settings)
         menu.addAction(action_settings)
@@ -58,7 +62,7 @@ class TrayIcon:
         self._tray.activated.connect(self._on_activated)
         self._on_toggle = on_toggle
 
-    def _on_activated(self, reason) -> None:
+    def _on_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
         if reason == QSystemTrayIcon.ActivationReason.Trigger:
             self._on_toggle()
 

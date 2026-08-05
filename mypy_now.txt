@@ -1,0 +1,50 @@
+src\ai_token_monitor\application\snapshot_service.py:73: error: Name "MetricKind" is not defined  [name-defined]
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: error: Signature of "update" incompatible with supertype "PySide6.QtWidgets.QWidget"  [override]
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:      Superclass:
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:          @overload
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:          def update(self) -> None
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:          @overload
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:          def update(self, QRect, /) -> None
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:          @overload
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:          def update(self, QRegion | QBitmap | QPolygon | QRect, /) -> None
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:          @overload
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:          def update(self, int, int, int, int, /) -> None
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:      Subclass:
+src\ai_token_monitor\presentation\widgets\provider_card.py:123: note:          def update(self) -> None
+src\ai_token_monitor\presentation\widgets\provider_card.py:163: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\widgets\provider_card.py:164: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\widgets\provider_card.py:164: error: Item "None" of "QWidget | Any | None" has no attribute "deleteLater"  [union-attr]
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: error: Signature of "update" incompatible with supertype "PySide6.QtWidgets.QWidget"  [override]
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:      Superclass:
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          @overload
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          def update(self) -> None
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          @overload
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          def update(self, QRect, /) -> None
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          @overload
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          def update(self, QRegion | QBitmap | QPolygon | QRect, /) -> None
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          @overload
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          def update(self, int, int, int, int, /) -> None
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:      Subclass:
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          def update(self) -> None
+src\ai_token_monitor\presentation\widgets\compact_widget.py:28: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\widgets\compact_widget.py:29: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\widgets\compact_widget.py:29: error: Item "None" of "QWidget | Any | None" has no attribute "deleteLater"  [union-attr]
+src\ai_token_monitor\infrastructure\providers\qoder.py:211: error: Argument 1 to "get_member_quota" of "QoderTeamsClient" has incompatible type "str | None"; expected "str"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\qoder.py:211: error: Argument 2 to "get_member_quota" of "QoderTeamsClient" has incompatible type "str | None"; expected "str"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\__init__.py:31: error: Name "UsageProvider" is not defined  [name-defined]
+src\ai_token_monitor\infrastructure\providers\__init__.py:35: error: Unused "type: ignore" comment  [unused-ignore]
+src\ai_token_monitor\application\commands.py:100: error: Returning Any from function declared to return "ConnectionResult"  [no-any-return]
+src\ai_token_monitor\presentation\viewmodels\provider_editor_vm.py:68: error: Returning Any from function declared to return "str"  [no-any-return]
+src\ai_token_monitor\presentation\windows\stats_window.py:80: error: Unused "type: ignore" comment  [unused-ignore]
+src\ai_token_monitor\presentation\windows\stats_window.py:82: error: Argument 1 to "addItems" of "QComboBox" has incompatible type "dict_keys[str, str | int | None]"; expected "Sequence[str]"  [arg-type]
+src\ai_token_monitor\presentation\windows\stats_window.py:178: error: Incompatible types in assignment (expression has type "object", variable has type "datetime | None")  [assignment]
+src\ai_token_monitor\presentation\windows\stats_window.py:179: error: Incompatible types in assignment (expression has type "object", variable has type "datetime | None")  [assignment]
+src\ai_token_monitor\presentation\windows\stats_window.py:236: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\dialogs\provider_editor.py:40: error: Name "QWidget" is not defined  [name-defined]
+src\ai_token_monitor\presentation\dialogs\provider_editor.py:191: error: Name "ConnectionResult" is not defined  [name-defined]
+src\ai_token_monitor\presentation\windows\settings_window.py:208: error: Argument 1 to "apply_theme" has incompatible type "QCoreApplication | None"; expected "QApplication"  [arg-type]
+src\ai_token_monitor\presentation\windows\main_window.py:164: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\windows\main_window.py:165: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\windows\main_window.py:165: error: Item "None" of "QWidget | Any | None" has no attribute "deleteLater"  [union-attr]
+src\ai_token_monitor\presentation\app.py:76: error: Argument 1 to "add_refresh_listener" of "AppCommands" has incompatible type "Callable[[dict[str, object]], None]"; expected "Callable[[dict[str, ProviderSnapshot]], None]"  [arg-type]
+Found 27 errors in 12 files (checked 64 source files)

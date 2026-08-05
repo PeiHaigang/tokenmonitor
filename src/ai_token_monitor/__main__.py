@@ -28,7 +28,7 @@ def main() -> None:
 
     with loop:
         loop.run_forever()
-    return app_instance
+    _ = app_instance  # returned from loop context for lifecycle
 
 
 if __name__ == "__main__":

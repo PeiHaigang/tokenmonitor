@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 
 from ai_token_monitor.domain.config import ProviderConfig
 from ai_token_monitor.domain.enums import ConnectionStatus, MetricKind, ProviderState, ProviderType
@@ -29,7 +30,7 @@ class DeepSeekProvider(BaseProvider):
     async def test_connection(self, config: ProviderConfig) -> ConnectionResult:
         try:
             await self._fetch(config)
-            return ConnectionResult(ConnectionStatus.SUCCESS, "连接成功")  # type: ignore[arg-type]
+            return ConnectionResult(ConnectionStatus.SUCCESS, "连接成功")
         except Exception as exc:  # noqa: BLE001
             return self._connection_result(exc)
 
@@ -43,13 +44,13 @@ class DeepSeekProvider(BaseProvider):
 
         return self._build(config, data)
 
-    async def _fetch(self, config: ProviderConfig) -> dict:
+    async def _fetch(self, config: ProviderConfig) -> dict[str, Any]:
         secret = self._require_secret(config)
         base = self._base_url(config, DEFAULT_BASE)
         headers = {"Authorization": f"Bearer {secret}"}
-        return await self._http.get_json(f"{base}/user/balance", headers=headers)
+        return await self._http.get_json(f"{base}/user/balance", headers=headers)  # type: ignore[no-any-return]
 
-    def _build(self, config: ProviderConfig, data: dict) -> ProviderSnapshot:
+    def _build(self, config: ProviderConfig, data: dict[str, Any]) -> ProviderSnapshot:
         infos = data.get("balance_infos") or []
         if not infos:
             return ProviderSnapshot(
@@ -74,7 +75,7 @@ class DeepSeekProvider(BaseProvider):
             display_name=config.display_name,
             state=state,
             metric_kind=MetricKind.BALANCE,
-            balance=total,
+            balance=Decimal(total),
             currency=currency,
             summary=summary,
             error_message=None if is_available else "账户当前不可用",

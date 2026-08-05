@@ -10,6 +10,7 @@ from ai_token_monitor.domain.enums import (
     ConnectionStatus,
     MetricKind,
     ProviderState,
+    SpendDirection,
 )
 
 
@@ -91,6 +92,26 @@ class ProviderSnapshot:
             summary=self.summary,
             error_message=message,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class UsageSample:
+    """One recorded metric value for a provider at a single refresh time.
+
+    Built from a :class:`ProviderSnapshot` during a refresh. ``value`` is the
+    primary metric to track; ``direction`` says whether spend makes the value
+    go up or down so usage can be derived from value deltas.
+    ``usage_percent`` is the snapshot's percentage (e.g. 30 → 30% used) and
+    is ``None`` when the provider does not report a percentage.
+    """
+
+    provider_id: str
+    timestamp: datetime
+    metric_kind: MetricKind
+    value: Decimal
+    direction: SpendDirection
+    currency: str | None = None
+    usage_percent: float | None = None
 
 
 @dataclass(frozen=True, slots=True)

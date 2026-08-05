@@ -26,7 +26,7 @@ def is_windows_dark() -> bool:
             r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
         ) as key:
             value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
-        return value == 0
+        return bool(value == 0)
     except OSError:  # pragma: no cover
         return True
 

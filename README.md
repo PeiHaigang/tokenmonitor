@@ -9,6 +9,7 @@ DeepSeek / SiliconFlow / OpenAI / Anthropic / Qoder 等平台的余额、额度�
 - **多平台适配**：每个平台独立 Provider，错误统一映射为状态（认证失败 / 限流 / 离线 / 部分可用…）。
 - **安全**：API Key 只存系统凭据库（Windows Credential Locker），绝不写入 `settings.json` 或日志（日志自动脱敏）。
 - **本地缓存**：刷新失败保留上次有效值，不会因一次网络抖动而清零。
+- **使用统计**：每次刷新自动记录各账户的主指标（余额 / 额度 / 用量 / Token），可在「使用统计」窗口按时间段（1 小时 ~ 30 天或自定义）查看数值趋势与每次刷新的区间用量，直观体现任意时间段内每个时间点的使用量。历史本地保存，可一键清除。
 - **Qoder**：仅 Teams/Enterprise 官方 OpenAPI 为正式自动数据源；个人账户采用手动录入模式，不抓取网页、不读取 Cookie / 本地存储 / CLI Token。
 
 ## 架构

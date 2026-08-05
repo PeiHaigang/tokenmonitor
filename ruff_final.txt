@@ -1,0 +1,94 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\ai_token_monitor\presentation\windows\settings_window.py:3:1
+   |
+ 1 |   """Settings window (spec §11)."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | from PySide6.QtCore import Qt, Signal
+ 6 | | from PySide6.QtWidgets import (
+ 7 | |     QWidget,
+ 8 | |
+ 9 | |     QApplication,
+10 | |     QCheckBox,
+11 | |     QComboBox,
+12 | |     QDialog,
+13 | |     QDialogButtonBox,
+14 | |     QFormLayout,
+15 | |     QGroupBox,
+16 | |     QHBoxLayout,
+17 | |     QLabel,
+18 | |     QListWidget,
+19 | |     QListWidgetItem,
+20 | |     QPushButton,
+21 | |     QSlider,
+22 | |     QSpinBox,
+23 | |     QTabWidget,
+24 | |     QVBoxLayout,
+25 | | )
+26 | |
+27 | | from ai_token_monitor.application.commands import AppCommands
+28 | | from ai_token_monitor.domain.enums import StatusBarEdge, ThemePreference
+29 | | from ai_token_monitor.infrastructure.autostart import disable as autostart_disable
+30 | | from ai_token_monitor.infrastructure.autostart import enable as autostart_enable
+31 | | from ai_token_monitor.infrastructure.autostart import is_enabled as autostart_enabled
+32 | | from ai_token_monitor.presentation.dialogs.provider_editor import ProviderEditorDialog
+33 | | from ai_token_monitor.presentation.themes.theme import apply_theme
+34 | | from ai_token_monitor.presentation.viewmodels.settings_vm import SettingsViewModel
+   | |__________________________________________________________________________________^
+35 |
+36 |   _THEME_MAP = {
+   |
+help: Organize imports
+   |
+6  | from PySide6.QtWidgets import (
+   -     QWidget,
+   -
+7  |     QApplication,
+--------------------------------------------------------------------------------
+22 |     QVBoxLayout,
+23 +     QWidget,
+24 | )
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\ai_token_monitor\presentation\windows\stats_window.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | import contextlib
+12 | | from datetime import datetime, timedelta
+13 | |
+14 | | from PySide6.QtCore import QDateTime, Qt, Signal, Slot
+15 | | from PySide6.QtGui import QCloseEvent
+16 | | from PySide6.QtWidgets import (
+17 | |
+18 | |     QComboBox,
+19 | |     QDateTimeEdit,
+20 | |     QFrame,
+21 | |     QHBoxLayout,
+22 | |     QLabel,
+23 | |     QPushButton,
+24 | |     QRadioButton,
+25 | |     QVBoxLayout,
+26 | |     QWidget,
+27 | | )
+28 | |
+29 | | from ai_token_monitor.application.commands import AppCommands
+30 | | from ai_token_monitor.presentation.viewmodels.stats_vm import StatsViewModel
+31 | | from ai_token_monitor.presentation.widgets.usage_chart import UsageChart
+   | |________________________________________________________________________^
+32 |
+33 |   _RANGE_PRESETS = {
+   |
+help: Organize imports
+   |
+16 | from PySide6.QtWidgets import (
+   -
+17 |     QComboBox,
+   |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

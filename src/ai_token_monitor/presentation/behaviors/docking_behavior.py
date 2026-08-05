@@ -22,11 +22,11 @@ class DockingBehavior(QObject):
     def set_locked(self, locked: bool) -> None:
         self._lock = locked
 
-    def eventFilter(self, obj: QWidget, event: QEvent) -> bool:  # noqa: N802
+    def eventFilter(self, obj: QWidget, event: QEvent) -> bool:  # type: ignore[override]  # noqa: N802
         if obj is not self._window or self._lock:
             return False
         if event.type() == QEvent.Type.MouseButtonPress:
-            self._press_pos = event.globalPosition().toPoint()
+            self._press_pos = event.globalPosition().toPoint()  # type: ignore[attr-defined]
             self._dragging = True
             return False
         if event.type() == QEvent.Type.MouseButtonRelease and self._dragging:

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 
 from ai_token_monitor.domain.calculations import calculate_remaining_budget
 from ai_token_monitor.domain.config import ProviderConfig
@@ -79,7 +80,7 @@ class OpenAIProvider(BaseProvider):
 
     async def _fetch_usage(
         self, config: ProviderConfig, period_start: datetime, period_end: datetime
-    ) -> dict:
+    ) -> dict[str, Any]:
         secret = self._require_secret(config)
         base = self._base_url(config, DEFAULT_BASE)
         params = {
@@ -97,7 +98,7 @@ class OpenAIProvider(BaseProvider):
 
     async def _fetch_costs(
         self, config: ProviderConfig, period_start: datetime, period_end: datetime
-    ) -> dict:
+    ) -> dict[str, Any]:
         secret = self._require_secret(config)
         base = self._base_url(config, DEFAULT_BASE)
         params = {
@@ -114,7 +115,7 @@ class OpenAIProvider(BaseProvider):
         return self._aggregate_costs(data)
 
     @staticmethod
-    def _aggregate_usage(data: dict) -> dict:
+    def _aggregate_usage(data: dict[str, Any]) -> dict[str, Any]:
         input_tokens = 0
         output_tokens = 0
         for bucket in data.get("data", []) if isinstance(data, dict) else []:
@@ -124,7 +125,7 @@ class OpenAIProvider(BaseProvider):
         return {"input_tokens": input_tokens, "output_tokens": output_tokens}
 
     @staticmethod
-    def _aggregate_costs(data: dict) -> dict:
+    def _aggregate_costs(data: dict[str, Any]) -> dict[str, Any]:
         amount = Decimal("0")
         currency: str | None = None
         for item in data.get("data", []) if isinstance(data, dict) else []:

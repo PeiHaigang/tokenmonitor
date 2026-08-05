@@ -65,7 +65,7 @@ class ProviderEditorViewModel(QObject):
 
     @property
     def provider_type(self) -> str:
-        return self._fields["provider_type"]
+        return str(self._fields["provider_type"])
 
     @property
     def is_qoder(self) -> bool:

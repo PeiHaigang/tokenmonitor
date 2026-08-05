@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Protocol, runtime_checkable
 
 from ai_token_monitor.domain.enums import ProviderType
-from ai_token_monitor.domain.models import ConnectionResult, ProviderSnapshot
+from ai_token_monitor.domain.models import ConnectionResult, ProviderSnapshot, UsageSample
 
 
 @runtime_checkable
@@ -41,3 +41,28 @@ class UsageProvider(Protocol):
 
 
 from ai_token_monitor.domain.config import ProviderConfig  # noqa: E402
+
+
+@runtime_checkable
+class UsageHistoryRecorder(Protocol):
+    """Persists and reads per-refresh usage samples (statistics feature)."""
+
+    def record_samples(self, samples: list[UsageSample]) -> None:
+        """Append new samples and prune data older than the retention window."""
+        ...
+
+    def get_history(self, provider_id: str, since: datetime | None = None) -> list[UsageSample]:
+        """Return samples for a provider, optionally filtered to ``since``."""
+        ...
+
+    def list_providers(self) -> list[str]:
+        """Return ids of providers that have any recorded history."""
+        ...
+
+    def clear(self, provider_id: str | None) -> None:
+        """Delete history for one provider, or all history when ``None``."""
+        ...
+
+    def set_retention_days(self, days: int) -> None:
+        """Update the retention window in days."""
+        ...

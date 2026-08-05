@@ -14,6 +14,7 @@ from ai_token_monitor.infrastructure.logging_setup import configure_logging
 from ai_token_monitor.infrastructure.paths import AppPaths, get_app_paths
 from ai_token_monitor.infrastructure.secret_store import KeyringSecretStore
 from ai_token_monitor.infrastructure.settings_store import SettingsStore
+from ai_token_monitor.infrastructure.usage_history_store import UsageHistoryStore
 from ai_token_monitor.presentation.app import App
 
 
@@ -40,9 +41,15 @@ def create_application(
     cache_store = CacheStore(paths.snapshots_file)
     snapshots = SnapshotService(cache_store)
 
+    usage_history = UsageHistoryStore(
+        paths.usage_history_file, settings.usage_history_retention_days
+    )
+
     registry = ProviderRegistry(http_client, secret_store, settings.providers)
-    refresh = RefreshService(registry, snapshots, logger)
-    commands = AppCommands(settings_store, secret_store, registry, refresh, snapshots)
+    refresh = RefreshService(registry, snapshots, logger, history=usage_history)
+    commands = AppCommands(
+        settings_store, secret_store, registry, refresh, snapshots, history=usage_history
+    )
 
     return App(
         qt_app,

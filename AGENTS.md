@@ -54,5 +54,6 @@ UI 只认 `ProviderSnapshot.state`，**不要把原始异常直接显示给用�
 - 入口：`src/ai_token_monitor/__main__.py`、`bootstrap.py`
 - 编排：`application/refresh_service.py`、`provider_registry.py`、`snapshot_service.py`、`commands.py`
 - 适配：`infrastructure/providers/*.py`、`infrastructure/http_client.py`
-- 配置/密钥/缓存：`infrastructure/settings_store.py`、`secret_store.py`、`cache_store.py`
+- 配置/密钥/缓存：`infrastructure/settings_store.py`、`secret_store.py`、`cache_store.py`、`usage_history_store.py`
+- 统计：`domain/models.py`（`UsageSample`）、`domain/calculations.py`（`build_usage_sample`/`interval_usage`/`period_usage`）、`infrastructure/usage_history_store.py`、`presentation/windows/stats_window.py`、`presentation/widgets/usage_chart.py`、`presentation/viewmodels/stats_vm.py`
 - UI：`presentation/windows/main_window.py`、`windows/settings_window.py`、`widgets/provider_card.py`、`viewmodels/*`、`tray/tray_icon.py`、`themes/theme.py`

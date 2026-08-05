@@ -50,3 +50,4 @@ class AppSettings(BaseModel):
     providers: list[ProviderConfig] = Field(default_factory=list)
     decimal_places: int = Field(default=2, ge=0, le=4)
     primary_metric: dict[str, str] = Field(default_factory=dict)
+    usage_history_retention_days: int = Field(default=90, ge=1, le=3650)

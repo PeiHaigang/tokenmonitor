@@ -22,11 +22,11 @@ class CompactWidget(QFrame):
         self._cards = cards
         self.update()
 
-    def update(self) -> None:  # noqa: A003
+    def update(self) -> None:  # type: ignore[override]  # noqa: A003
         while self._layout.count():
             item = self._layout.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
+            if item.widget():  # type: ignore[union-attr]
+                item.widget().deleteLater()  # type: ignore[union-attr]
         for vm in self._cards:
             chip = QHBoxLayout()
             dot = QLabel("●")

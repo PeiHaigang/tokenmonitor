@@ -13,10 +13,10 @@ if (-not (Test-Path ".venv")) {
 .\.venv\Scripts\python.exe -m pip install -q -e ".[dev]"
 
 Write-Host "==> Type check"
-.\.venv\Scripts\python.exe -m mypy src || Write-Warning "mypy reported issues"
+.\.venv\Scripts\python.exe -m mypy src; if ($LASTEXITCODE -ne 0) { Write-Warning "mypy reported issues" }
 
 Write-Host "==> Lint"
-.\.venv\Scripts\python.exe -m ruff check src || Write-Warning "ruff reported issues"
+.\.venv\Scripts\python.exe -m ruff check src; if ($LASTEXITCODE -ne 0) { Write-Warning "ruff reported issues" }
 
 Write-Host "==> Tests"
 .\.venv\Scripts\python.exe -m pytest -q

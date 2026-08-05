@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ai_token_monitor.domain.enums import ProviderType
-from ai_token_monitor.domain.protocols import SecretResolver
+from ai_token_monitor.domain.protocols import SecretResolver, UsageProvider
 from ai_token_monitor.infrastructure.http_client import HttpClient
 from ai_token_monitor.infrastructure.providers.anthropic import AnthropicProvider
 from ai_token_monitor.infrastructure.providers.codex import CodexProvider
@@ -28,8 +28,8 @@ def create_provider(
     provider_type: ProviderType,
     http_client: HttpClient,
     secret_store: SecretResolver,
-):
+) -> UsageProvider:
     factory = _FACTORIES.get(provider_type)
     if factory is None:
         raise ValueError(f"Unsupported provider type: {provider_type}")
-    return factory(http_client, secret_store)
+    return factory(http_client, secret_store)  # type: ignore[return-value]

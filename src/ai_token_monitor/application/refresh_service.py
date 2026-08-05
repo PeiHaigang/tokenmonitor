@@ -9,14 +9,16 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import datetime
 
 from ai_token_monitor.application.provider_registry import ProviderRegistry
 from ai_token_monitor.application.snapshot_service import SnapshotService
+from ai_token_monitor.domain.calculations import build_usage_sample
 from ai_token_monitor.domain.config import ProviderConfig
 from ai_token_monitor.domain.enums import ProviderState
-from ai_token_monitor.domain.models import ProviderSnapshot
+from ai_token_monitor.domain.models import ProviderSnapshot, UsageSample
+from ai_token_monitor.domain.protocols import UsageHistoryRecorder
 
 SnapshotListener = Callable[[dict[str, ProviderSnapshot]], None]
 
@@ -27,13 +29,22 @@ class RefreshService:
         registry: ProviderRegistry,
         snapshots: SnapshotService,
         logger: logging.Logger | None = None,
+        history: UsageHistoryRecorder | None = None,
     ) -> None:
         self._registry = registry
         self._snapshots = snapshots
+        self._history = history
         self._logger = logger or logging.getLogger("ai_token_monitor.refresh")
         self._listeners: set[SnapshotListener] = set()
         self._refreshing = False
         self.last_refresh_at: datetime | None = None
+
+    @staticmethod
+    def _recordable(snapshot: ProviderSnapshot) -> UsageSample | None:
+        """Build a usage sample when the snapshot carries fresh, usable data."""
+        if snapshot.state not in (ProviderState.AVAILABLE, ProviderState.PARTIAL):
+            return None
+        return build_usage_sample(snapshot.provider_id, snapshot)
 
     # -- observation ----------------------------------------------------
     def add_listener(self, listener: SnapshotListener) -> None:
@@ -90,6 +101,7 @@ class RefreshService:
             if results:
                 self._snapshots.update_many(results)
             mapping = {s.provider_id: s for s in results}
+            self._record_usage(mapping.values())
             self.last_refresh_at = datetime.now()
             self._emit(mapping)
             return mapping
@@ -108,8 +120,22 @@ class RefreshService:
         start, end = self._period()
         snap = await self._fetch(config, start, end)
         self._snapshots.update(snap)
+        self._record_usage([snap])
         self._emit({provider_id: snap})
         return snap
+
+    def _record_usage(self, snapshots: Iterable[ProviderSnapshot]) -> None:
+        if self._history is None:
+            return
+        samples = [
+            s
+            for snap in snapshots
+            if snap is not None
+            for s in [self._recordable(snap)]
+            if s is not None
+        ]
+        if samples:
+            self._history.record_samples(samples)
 
     async def _fetch(
         self, config: ProviderConfig, start: datetime, end: datetime

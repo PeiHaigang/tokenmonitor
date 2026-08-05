@@ -15,7 +15,7 @@ geometry, so the progress bar never stretches with screen width.
 
 from __future__ import annotations
 
-from PySide6.QtCore import QMargins, QPoint, QRect, QSize, Qt, QTimer
+from PySide6.QtCore import QMargins, QPoint, QRect, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -95,6 +95,8 @@ _LCD_FONT = "Courier New"
 
 class StatusBarWindow(QWidget):
     """Compact LCD window with unified substrate and phosphor-glow content."""
+
+    open_stats_requested = Signal()
 
     def __init__(
         self,
@@ -301,6 +303,10 @@ class StatusBarWindow(QWidget):
 
     def docked_edge(self) -> StatusBarEdge | None:
         return self._dock_behavior.docked_edge
+
+    def mouseDoubleClickEvent(self, event: object) -> None:  # noqa: N802
+        """Double-click the compact window to open the usage stats window."""
+        self.open_stats_requested.emit()
 
     # -- internals ------------------------------------------------------
     def _clear_layout(self) -> None:

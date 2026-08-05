@@ -1,0 +1,152 @@
+src\ai_token_monitor\infrastructure\usage_history_store.py:38: error: Argument "provider_id" to "UsageSample" has incompatible type "object"; expected "str"  [arg-type]
+src\ai_token_monitor\infrastructure\usage_history_store.py:39: error: Argument 1 to "fromisoformat" of "date" has incompatible type "object"; expected "str"  [arg-type]
+src\ai_token_monitor\infrastructure\usage_history_store.py:40: error: Argument 1 to "MetricKind" has incompatible type "object"; expected "str"  [arg-type]
+src\ai_token_monitor\infrastructure\usage_history_store.py:41: error: Argument 1 to "Decimal" has incompatible type "object"; expected "Decimal | float | str | tuple[int, Sequence[int], int]"  [arg-type]
+src\ai_token_monitor\infrastructure\usage_history_store.py:42: error: Argument 1 to "SpendDirection" has incompatible type "object"; expected "str"  [arg-type]
+src\ai_token_monitor\infrastructure\usage_history_store.py:43: error: Argument "currency" to "UsageSample" has incompatible type "object"; expected "str | None"  [arg-type]
+src\ai_token_monitor\presentation\tray\tray_icon.py:65: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\themes\theme.py:29: error: Returning Any from function declared to return "bool"  [no-any-return]
+src\ai_token_monitor\presentation\dialogs\about_dialog.py:16: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\behaviors\edge_dock_behavior.py:73: error: Argument 1 of "eventFilter" is incompatible with supertype "PySide6.QtCore.QObject"; supertype defines the argument type as "QObject"  [override]
+src\ai_token_monitor\presentation\behaviors\edge_dock_behavior.py:73: note: This violates the Liskov substitution principle
+src\ai_token_monitor\presentation\behaviors\edge_dock_behavior.py:73: note: See https://mypy.readthedocs.io/en/stable/common_issues.html#incompatible-overrides
+src\ai_token_monitor\presentation\behaviors\edge_dock_behavior.py:78: error: "QEvent" has no attribute "button"  [attr-defined]
+src\ai_token_monitor\presentation\behaviors\edge_dock_behavior.py:80: error: "QEvent" has no attribute "globalPosition"  [attr-defined]
+src\ai_token_monitor\presentation\behaviors\edge_dock_behavior.py:88: error: "QEvent" has no attribute "globalPosition"  [attr-defined]
+src\ai_token_monitor\presentation\behaviors\drag_behavior.py:25: error: Argument 1 of "eventFilter" is incompatible with supertype "PySide6.QtCore.QObject"; supertype defines the argument type as "QObject"  [override]
+src\ai_token_monitor\presentation\behaviors\drag_behavior.py:25: note: This violates the Liskov substitution principle
+src\ai_token_monitor\presentation\behaviors\drag_behavior.py:25: note: See https://mypy.readthedocs.io/en/stable/common_issues.html#incompatible-overrides
+src\ai_token_monitor\presentation\behaviors\drag_behavior.py:31: error: "QEvent" has no attribute "button"  [attr-defined]
+src\ai_token_monitor\presentation\behaviors\drag_behavior.py:32: error: "QEvent" has no attribute "pos"  [attr-defined]
+src\ai_token_monitor\presentation\behaviors\drag_behavior.py:35: error: "QEvent" has no attribute "globalPosition"  [attr-defined]
+src\ai_token_monitor\presentation\behaviors\drag_behavior.py:38: error: "QEvent" has no attribute "globalPosition"  [attr-defined]
+src\ai_token_monitor\presentation\behaviors\docking_behavior.py:25: error: Argument 1 of "eventFilter" is incompatible with supertype "PySide6.QtCore.QObject"; supertype defines the argument type as "QObject"  [override]
+src\ai_token_monitor\presentation\behaviors\docking_behavior.py:25: note: This violates the Liskov substitution principle
+src\ai_token_monitor\presentation\behaviors\docking_behavior.py:25: note: See https://mypy.readthedocs.io/en/stable/common_issues.html#incompatible-overrides
+src\ai_token_monitor\presentation\behaviors\docking_behavior.py:29: error: "QEvent" has no attribute "globalPosition"  [attr-defined]
+src\ai_token_monitor\application\snapshot_service.py:58: error: Argument 2 to "with_error" of "ProviderSnapshot" has incompatible type "str | None"; expected "str"  [arg-type]
+src\ai_token_monitor\application\snapshot_service.py:73: error: Function is missing a return type annotation  [no-untyped-def]
+src\ai_token_monitor\presentation\widgets\provider_card.py:30: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: error: Signature of "update" incompatible with supertype "PySide6.QtWidgets.QWidget"  [override]
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:      Superclass:
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:          @overload
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:          def update(self) -> None
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:          @overload
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:          def update(self, QRect, /) -> None
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:          @overload
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:          def update(self, QRegion | QBitmap | QPolygon | QRect, /) -> None
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:          @overload
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:          def update(self, int, int, int, int, /) -> None
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:      Subclass:
+src\ai_token_monitor\presentation\widgets\provider_card.py:122: note:          def update(self) -> None
+src\ai_token_monitor\presentation\widgets\provider_card.py:162: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\widgets\provider_card.py:163: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\widgets\provider_card.py:163: error: Item "None" of "QWidget | Any | None" has no attribute "deleteLater"  [union-attr]
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: error: Signature of "update" incompatible with supertype "PySide6.QtWidgets.QWidget"  [override]
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:      Superclass:
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          @overload
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          def update(self) -> None
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          @overload
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          def update(self, QRect, /) -> None
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          @overload
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          def update(self, QRegion | QBitmap | QPolygon | QRect, /) -> None
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          @overload
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          def update(self, int, int, int, int, /) -> None
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:      Subclass:
+src\ai_token_monitor\presentation\widgets\compact_widget.py:25: note:          def update(self) -> None
+src\ai_token_monitor\presentation\widgets\compact_widget.py:28: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\widgets\compact_widget.py:29: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\widgets\compact_widget.py:29: error: Item "None" of "QWidget | Any | None" has no attribute "deleteLater"  [union-attr]
+src\ai_token_monitor\infrastructure\providers\siliconflow.py:82: error: Returning Any from function declared to return "dict[str, object]"  [no-any-return]
+src\ai_token_monitor\infrastructure\providers\siliconflow.py:89: error: Incompatible types in assignment (expression has type "object", variable has type "dict[str, object]")  [assignment]
+src\ai_token_monitor\infrastructure\providers\qoder.py:211: error: Argument 1 to "get_member_quota" of "QoderTeamsClient" has incompatible type "str | None"; expected "str"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\qoder.py:211: error: Argument 2 to "get_member_quota" of "QoderTeamsClient" has incompatible type "str | None"; expected "str"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\qoder.py:370: error: Function is missing a return type annotation  [no-untyped-def]
+src\ai_token_monitor\infrastructure\providers\openai.py:51: error: Unsupported left operand type for + ("object")  [operator]
+src\ai_token_monitor\infrastructure\providers\openai.py:55: error: Argument 2 to "calculate_remaining_budget" has incompatible type "object"; expected "Decimal | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\openai.py:69: error: Argument "input_tokens" to "ProviderSnapshot" has incompatible type "object"; expected "int | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\openai.py:70: error: Argument "output_tokens" to "ProviderSnapshot" has incompatible type "object"; expected "int | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\openai.py:72: error: Argument "period_cost" to "ProviderSnapshot" has incompatible type "object"; expected "Decimal | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\openai.py:76: error: Argument "currency" to "ProviderSnapshot" has incompatible type "object"; expected "str | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\openai.py:120: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+src\ai_token_monitor\infrastructure\providers\openai.py:130: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+src\ai_token_monitor\infrastructure\providers\deepseek.py:32: error: Unused "type: ignore" comment  [unused-ignore]
+src\ai_token_monitor\infrastructure\providers\deepseek.py:50: error: Returning Any from function declared to return "dict[str, object]"  [no-any-return]
+src\ai_token_monitor\infrastructure\providers\deepseek.py:64: error: Value of type "object" is not indexable  [index]
+src\ai_token_monitor\infrastructure\providers\deepseek.py:65: error: Generator has incompatible item type "Decimal"; expected "bool"  [misc]
+src\ai_token_monitor\infrastructure\providers\deepseek.py:65: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+src\ai_token_monitor\infrastructure\providers\deepseek.py:66: error: Generator has incompatible item type "Decimal"; expected "bool"  [misc]
+src\ai_token_monitor\infrastructure\providers\deepseek.py:66: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+src\ai_token_monitor\infrastructure\providers\deepseek.py:67: error: Generator has incompatible item type "Decimal"; expected "bool"  [misc]
+src\ai_token_monitor\infrastructure\providers\deepseek.py:67: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+src\ai_token_monitor\infrastructure\providers\deepseek.py:77: error: Argument "balance" to "ProviderSnapshot" has incompatible type "int"; expected "Decimal | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\anthropic.py:52: error: Unsupported left operand type for + ("object")  [operator]
+src\ai_token_monitor\infrastructure\providers\anthropic.py:55: error: Argument 2 to "calculate_remaining_budget" has incompatible type "object"; expected "Decimal | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\anthropic.py:69: error: Argument "input_tokens" to "ProviderSnapshot" has incompatible type "object"; expected "int | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\anthropic.py:70: error: Argument "output_tokens" to "ProviderSnapshot" has incompatible type "object"; expected "int | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\anthropic.py:72: error: Argument "period_cost" to "ProviderSnapshot" has incompatible type "object"; expected "Decimal | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\anthropic.py:76: error: Argument "currency" to "ProviderSnapshot" has incompatible type "object"; expected "str | None"  [arg-type]
+src\ai_token_monitor\infrastructure\providers\anthropic.py:114: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+src\ai_token_monitor\infrastructure\providers\anthropic.py:123: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+src\ai_token_monitor\infrastructure\providers\__init__.py:27: error: Function is missing a return type annotation  [no-untyped-def]
+src\ai_token_monitor\application\provider_registry.py:52: error: Returning Any from function declared to return "UsageProvider"  [no-any-return]
+src\ai_token_monitor\application\commands.py:44: error: "UsageHistoryRecorder" has no attribute "set_retention_days"  [attr-defined]
+src\ai_token_monitor\application\commands.py:64: error: "UsageHistoryRecorder" has no attribute "set_retention_days"  [attr-defined]
+src\ai_token_monitor\application\commands.py:99: error: Returning Any from function declared to return "ConnectionResult"  [no-any-return]
+src\ai_token_monitor\application\commands.py:109: error: Incompatible return value type (got "dict[str, ProviderSnapshot]", expected "dict[str, object]")  [return-value]
+src\ai_token_monitor\application\commands.py:109: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+src\ai_token_monitor\application\commands.py:109: note: Consider using "Mapping" instead, which is covariant in the value type
+src\ai_token_monitor\application\commands.py:111: error: Function is missing a return type annotation  [no-untyped-def]
+src\ai_token_monitor\application\commands.py:117: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\application\commands.py:120: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\viewmodels\settings_vm.py:23: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\viewmodels\settings_vm.py:28: error: Function is missing a return type annotation  [no-untyped-def]
+src\ai_token_monitor\presentation\viewmodels\provider_editor_vm.py:68: error: Returning Any from function declared to return "str"  [no-any-return]
+src\ai_token_monitor\presentation\windows\stats_window.py:44: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\windows\stats_window.py:48: error: "type[Qt]" has no attribute "Window"  [attr-defined]
+src\ai_token_monitor\presentation\windows\stats_window.py:79: error: Argument 1 to "addItems" of "QComboBox" has incompatible type "dict_keys[str, str | int | None]"; expected "Sequence[str]"  [arg-type]
+src\ai_token_monitor\presentation\windows\stats_window.py:83: error: No overload variant of "QDateTimeEdit" matches argument type "datetime"  [call-overload]
+src\ai_token_monitor\presentation\windows\stats_window.py:83: note: Possible overload variants:
+src\ai_token_monitor\presentation\windows\stats_window.py:83: note:     def QDateTimeEdit(QDate, /, parent: QWidget | None = ..., *, dateTime: QDateTime | None = ..., date: QDate | None = ..., time: QTime | None = ..., maximumDateTime: QDateTime | None = ..., minimumDateTime: QDateTime | None = ..., maximumDate: QDate | None = ..., minimumDate: QDate | None = ..., maximumTime: QTime | None = ..., minimumTime: QTime | None = ..., currentSection: Section | None = ..., displayedSections: Section | None = ..., displayFormat: str | None = ..., calendarPopup: bool | None = ..., currentSectionIndex: int | None = ..., sectionCount: int | None = ..., timeSpec: TimeSpec | None = ..., timeZone: QTimeZone | None = ...) -> QDateTimeEdit
+src\ai_token_monitor\presentation\windows\stats_window.py:83: note:     def QDateTimeEdit(QDateTime, /, parent: QWidget | None = ..., *, dateTime: QDateTime | None = ..., date: QDate | None = ..., time: QTime | None = ..., maximumDateTime: QDateTime | None = ..., minimumDateTime: QDateTime | None = ..., maximumDate: QDate | None = ..., minimumDate: QDate | None = ..., maximumTime: QTime | None = ..., minimumTime: QTime | None = ..., currentSection: Section | None = ..., displayedSections: Section | None = ..., displayFormat: str | None = ..., calendarPopup: bool | None = ..., currentSectionIndex: int | None = ..., sectionCount: int | None = ..., timeSpec: TimeSpec | None = ..., timeZone: QTimeZone | None = ...) -> QDateTimeEdit
+src\ai_token_monitor\presentation\windows\stats_window.py:83: note:     def QDateTimeEdit(QTime, /, parent: QWidget | None = ..., *, dateTime: QDateTime | None = ..., date: QDate | None = ..., time: QTime | None = ..., maximumDateTime: QDateTime | None = ..., minimumDateTime: QDateTime | None = ..., maximumDate: QDate | None = ..., minimumDate: QDate | None = ..., maximumTime: QTime | None = ..., minimumTime: QTime | None = ..., currentSection: Section | None = ..., displayedSections: Section | None = ..., displayFormat: str | None = ..., calendarPopup: bool | None = ..., currentSectionIndex: int | None = ..., sectionCount: int | None = ..., timeSpec: TimeSpec | None = ..., timeZone: QTimeZone | None = ...) -> QDateTimeEdit
+src\ai_token_monitor\presentation\windows\stats_window.py:83: note:     def QDateTimeEdit(parent: QWidget | None = ..., *, dateTime: QDateTime | None = ..., date: QDate | None = ..., time: QTime | None = ..., maximumDateTime: QDateTime | None = ..., minimumDateTime: QDateTime | None = ..., maximumDate: QDate | None = ..., minimumDate: QDate | None = ..., maximumTime: QTime | None = ..., minimumTime: QTime | None = ..., currentSection: Section | None = ..., displayedSections: Section | None = ..., displayFormat: str | None = ..., calendarPopup: bool | None = ..., currentSectionIndex: int | None = ..., sectionCount: int | None = ..., timeSpec: TimeSpec | None = ..., timeZone: QTimeZone | None = ...) -> QDateTimeEdit
+src\ai_token_monitor\presentation\windows\stats_window.py:83: note:     def QDateTimeEdit(Any, Type, /, parent: QWidget | None = ..., *, dateTime: QDateTime | None = ..., date: QDate | None = ..., time: QTime | None = ..., maximumDateTime: QDateTime | None = ..., minimumDateTime: QDateTime | None = ..., maximumDate: QDate | None = ..., minimumDate: QDate | None = ..., maximumTime: QTime | None = ..., minimumTime: QTime | None = ..., currentSection: Section | None = ..., displayedSections: Section | None = ..., displayFormat: str | None = ..., calendarPopup: bool | None = ..., currentSectionIndex: int | None = ..., sectionCount: int | None = ..., timeSpec: TimeSpec | None = ..., timeZone: QTimeZone | None = ...) -> QDateTimeEdit
+src\ai_token_monitor\presentation\windows\stats_window.py:84: error: No overload variant of "QDateTimeEdit" matches argument type "datetime"  [call-overload]
+src\ai_token_monitor\presentation\windows\stats_window.py:84: note: Possible overload variants:
+src\ai_token_monitor\presentation\windows\stats_window.py:84: note:     def QDateTimeEdit(QDate, /, parent: QWidget | None = ..., *, dateTime: QDateTime | None = ..., date: QDate | None = ..., time: QTime | None = ..., maximumDateTime: QDateTime | None = ..., minimumDateTime: QDateTime | None = ..., maximumDate: QDate | None = ..., minimumDate: QDate | None = ..., maximumTime: QTime | None = ..., minimumTime: QTime | None = ..., currentSection: Section | None = ..., displayedSections: Section | None = ..., displayFormat: str | None = ..., calendarPopup: bool | None = ..., currentSectionIndex: int | None = ..., sectionCount: int | None = ..., timeSpec: TimeSpec | None = ..., timeZone: QTimeZone | None = ...) -> QDateTimeEdit
+src\ai_token_monitor\presentation\windows\stats_window.py:84: note:     def QDateTimeEdit(QDateTime, /, parent: QWidget | None = ..., *, dateTime: QDateTime | None = ..., date: QDate | None = ..., time: QTime | None = ..., maximumDateTime: QDateTime | None = ..., minimumDateTime: QDateTime | None = ..., maximumDate: QDate | None = ..., minimumDate: QDate | None = ..., maximumTime: QTime | None = ..., minimumTime: QTime | None = ..., currentSection: Section | None = ..., displayedSections: Section | None = ..., displayFormat: str | None = ..., calendarPopup: bool | None = ..., currentSectionIndex: int | None = ..., sectionCount: int | None = ..., timeSpec: TimeSpec | None = ..., timeZone: QTimeZone | None = ...) -> QDateTimeEdit
+src\ai_token_monitor\presentation\windows\stats_window.py:84: note:     def QDateTimeEdit(QTime, /, parent: QWidget | None = ..., *, dateTime: QDateTime | None = ..., date: QDate | None = ..., time: QTime | None = ..., maximumDateTime: QDateTime | None = ..., minimumDateTime: QDateTime | None = ..., maximumDate: QDate | None = ..., minimumDate: QDate | None = ..., maximumTime: QTime | None = ..., minimumTime: QTime | None = ..., currentSection: Section | None = ..., displayedSections: Section | None = ..., displayFormat: str | None = ..., calendarPopup: bool | None = ..., currentSectionIndex: int | None = ..., sectionCount: int | None = ..., timeSpec: TimeSpec | None = ..., timeZone: QTimeZone | None = ...) -> QDateTimeEdit
+src\ai_token_monitor\presentation\windows\stats_window.py:84: note:     def QDateTimeEdit(parent: QWidget | None = ..., *, dateTime: QDateTime | None = ..., date: QDate | None = ..., time: QTime | None = ..., maximumDateTime: QDateTime | None = ..., minimumDateTime: QDateTime | None = ..., maximumDate: QDate | None = ..., minimumDate: QDate | None = ..., maximumTime: QTime | None = ..., minimumTime: QTime | None = ..., currentSection: Section | None = ..., displayedSections: Section | None = ..., displayFormat: str | None = ..., calendarPopup: bool | None = ..., currentSectionIndex: int | None = ..., sectionCount: int | None = ..., timeSpec: TimeSpec | None = ..., timeZone: QTimeZone | None = ...) -> QDateTimeEdit
+src\ai_token_monitor\presentation\windows\stats_window.py:84: note:     def QDateTimeEdit(Any, Type, /, parent: QWidget | None = ..., *, dateTime: QDateTime | None = ..., date: QDate | None = ..., time: QTime | None = ..., maximumDateTime: QDateTime | None = ..., minimumDateTime: QDateTime | None = ..., maximumDate: QDate | None = ..., minimumDate: QDate | None = ..., maximumTime: QTime | None = ..., minimumTime: QTime | None = ..., currentSection: Section | None = ..., displayedSections: Section | None = ..., displayFormat: str | None = ..., calendarPopup: bool | None = ..., currentSectionIndex: int | None = ..., sectionCount: int | None = ..., timeSpec: TimeSpec | None = ..., timeZone: QTimeZone | None = ...) -> QDateTimeEdit
+src\ai_token_monitor\presentation\windows\stats_window.py:182: error: Argument "hours" to "timedelta" has incompatible type "str | int | None"; expected "float"  [arg-type]
+src\ai_token_monitor\presentation\windows\stats_window.py:203: error: Unused "type: ignore" comment  [unused-ignore]
+src\ai_token_monitor\presentation\windows\stats_window.py:203: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\windows\stats_window.py:203: note: Error code "no-untyped-def" not covered by "type: ignore[override]" comment
+src\ai_token_monitor\presentation\windows\stats_window.py:232: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\windows\stats_window.py:246: error: Argument 1 has incompatible type "object"; expected "Decimal"  [arg-type]
+src\ai_token_monitor\presentation\windows\stats_window.py:247: error: Argument 1 has incompatible type "object"; expected "Decimal"  [arg-type]
+src\ai_token_monitor\presentation\windows\stats_window.py:250: error: Argument 1 has incompatible type "object"; expected "Decimal"  [arg-type]
+src\ai_token_monitor\presentation\windows\stats_window.py:251: error: Argument 1 has incompatible type "object"; expected "Decimal"  [arg-type]
+src\ai_token_monitor\presentation\windows\stats_window.py:258: error: No overload variant of "QLabel" matches argument type "object"  [call-overload]
+src\ai_token_monitor\presentation\windows\stats_window.py:258: note: Possible overload variants:
+src\ai_token_monitor\presentation\windows\stats_window.py:258: note:     def QLabel(str, /, parent: QWidget | None = ..., f: WindowType = ..., *, textFormat: TextFormat | None = ..., pixmap: QPixmap | None = ..., scaledContents: bool | None = ..., alignment: AlignmentFlag | None = ..., wordWrap: bool | None = ..., margin: int | None = ..., indent: int | None = ..., openExternalLinks: bool | None = ..., textInteractionFlags: TextInteractionFlag | None = ..., hasSelectedText: bool | None = ..., selectedText: str | None = ...) -> QLabel
+src\ai_token_monitor\presentation\windows\stats_window.py:258: note:     def QLabel(parent: QWidget | None = ..., f: WindowType = ..., *, text: str | None = ..., textFormat: TextFormat | None = ..., pixmap: QPixmap | None = ..., scaledContents: bool | None = ..., alignment: AlignmentFlag | None = ..., wordWrap: bool | None = ..., margin: int | None = ..., indent: int | None = ..., openExternalLinks: bool | None = ..., textInteractionFlags: TextInteractionFlag | None = ..., hasSelectedText: bool | None = ..., selectedText: str | None = ...) -> QLabel
+src\ai_token_monitor\presentation\dialogs\provider_editor.py:36: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\dialogs\provider_editor.py:191: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\windows\settings_window.py:54: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\windows\settings_window.py:206: error: Argument 1 to "apply_theme" has incompatible type "QCoreApplication | None"; expected "QApplication"  [arg-type]
+src\ai_token_monitor\presentation\windows\settings_window.py:215: error: Unused "type: ignore" comment  [unused-ignore]
+src\ai_token_monitor\presentation\windows\settings_window.py:215: error: Item "None" of "QWidget | None" has no attribute "update"  [union-attr]
+src\ai_token_monitor\presentation\windows\settings_window.py:215: note: Error code "union-attr" not covered by "type: ignore[attr-defined]" comment
+src\ai_token_monitor\presentation\windows\settings_window.py:217: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\windows\main_window.py:26: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\windows\main_window.py:161: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\windows\main_window.py:162: error: Item "None" of "QLayoutItem | None" has no attribute "widget"  [union-attr]
+src\ai_token_monitor\presentation\windows\main_window.py:162: error: Item "None" of "QWidget | Any | None" has no attribute "deleteLater"  [union-attr]
+src\ai_token_monitor\presentation\windows\main_window.py:207: error: Unused "type: ignore" comment  [unused-ignore]
+src\ai_token_monitor\presentation\windows\main_window.py:207: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\presentation\windows\main_window.py:207: note: Error code "no-untyped-def" not covered by "type: ignore[override]" comment
+src\ai_token_monitor\presentation\app.py:104: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+src\ai_token_monitor\__main__.py:31: error: No return value expected  [return-value]
+Found 103 errors in 26 files (checked 64 source files)

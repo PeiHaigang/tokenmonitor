@@ -1,0 +1,100 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 0.2.0)"
+        required: true
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Type check (warn only)
+        run: python -m mypy src
+        continue-on-error: true
+
+      - name: Lint (warn only)
+        run: python -m ruff check src
+        continue-on-error: true
+
+      - name: Run tests
+        run: python -m pytest -q --timeout=120
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONPATH: src
+
+      - name: Build with PyInstaller
+        run: |
+          $env:PYTHONPATH = "src"
+          python -m PyInstaller packaging/ai_token_monitor.spec --noconfirm
+
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          $ref = "${{ github.ref_name }}"
+          $input = "${{ inputs.version }}"
+          if ($ref.StartsWith("v")) {
+            $ver = $ref.TrimStart("v")
+          } elseif ($input) {
+            $ver = $input
+          } else {
+            $ver = "0.0.0-dev"
+          }
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Verify PyInstaller output
+        shell: pwsh
+        run: |
+          $exe = "dist\AiTokenMonitor.exe"
+          if (-not (Test-Path $exe)) {
+            Write-Error "Expected single-file build at $exe but it was not found. " +
+                        "PyInstaller produced no AiTokenMonitor.exe."
+            exit 1
+          }
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Pack release assets
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $exe = "dist\AiTokenMonitor.exe"
+          $zip = "dist\AiTokenMonitor-v$version.zip"
+          Compress-Archive -Path $exe -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          "$hash  AiTokenMonitor-v$version.zip" | Out-File -Encoding utf8 "dist\checksum.sha256"
+          Write-Host "Packed $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 2)) MB)"
+
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v${{ steps.version.outputs.version }}"
+          name: "v${{ steps.version.outputs.version }}"
+          files: |
+            dist/AiTokenMonitor-v*.zip
+            dist/checksum.sha256
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

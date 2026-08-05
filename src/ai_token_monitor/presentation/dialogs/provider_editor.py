@@ -12,11 +12,13 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QPushButton,
     QVBoxLayout,
+    QWidget,
 )
 
 from ai_token_monitor.application.commands import AppCommands
 from ai_token_monitor.domain.config import ProviderConfig
 from ai_token_monitor.domain.enums import ProviderType
+from ai_token_monitor.domain.models import ConnectionResult
 from ai_token_monitor.presentation.viewmodels.provider_editor_vm import (
     ProviderEditorViewModel,
 )
@@ -37,7 +39,7 @@ class ProviderEditorDialog(QDialog):
         self,
         commands: AppCommands,
         existing: ProviderConfig | None = None,
-        parent=None,
+        parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("编辑账户" if existing else "添加账户")
@@ -188,7 +190,7 @@ class ProviderEditorDialog(QDialog):
         self._test_result.setPlainText("测试中…")
         self._vm.test()
 
-    def _show_test(self, result) -> None:
+    def _show_test(self, result: ConnectionResult) -> None:
         self._test_result.setPlainText(f"[{result.status.value}] {result.message}")
 
     def _on_accept(self) -> None:

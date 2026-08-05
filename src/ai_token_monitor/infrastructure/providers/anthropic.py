@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 
 from ai_token_monitor.domain.calculations import calculate_remaining_budget
 from ai_token_monitor.domain.config import ProviderConfig
@@ -85,7 +86,7 @@ class AnthropicProvider(BaseProvider):
             "Content-Type": "application/json",
         }
 
-    async def _fetch_usage(self, config: ProviderConfig) -> dict:
+    async def _fetch_usage(self, config: ProviderConfig) -> dict[str, Any]:
         secret = self._require_secret(config)
         base = self._base_url(config, DEFAULT_BASE)
         params = {"format": "json"}
@@ -96,7 +97,7 @@ class AnthropicProvider(BaseProvider):
         )
         return self._aggregate_usage(data)
 
-    async def _fetch_costs(self, config: ProviderConfig) -> dict:
+    async def _fetch_costs(self, config: ProviderConfig) -> dict[str, Any]:
         secret = self._require_secret(config)
         base = self._base_url(config, DEFAULT_BASE)
         params = {"format": "json"}
@@ -108,7 +109,7 @@ class AnthropicProvider(BaseProvider):
         return self._aggregate_costs(data)
 
     @staticmethod
-    def _aggregate_usage(data: dict) -> dict:
+    def _aggregate_usage(data: dict[str, Any]) -> dict[str, Any]:
         input_tokens = 0
         output_tokens = 0
         for row in data.get("data", []) if isinstance(data, dict) else []:
@@ -117,7 +118,7 @@ class AnthropicProvider(BaseProvider):
         return {"input_tokens": input_tokens, "output_tokens": output_tokens}
 
     @staticmethod
-    def _aggregate_costs(data: dict) -> dict:
+    def _aggregate_costs(data: dict[str, Any]) -> dict[str, Any]:
         amount = Decimal("0")
         currency: str | None = None
         for row in data.get("data", []) if isinstance(data, dict) else []:

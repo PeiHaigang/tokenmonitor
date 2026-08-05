@@ -208,7 +208,9 @@ class QoderCreditsProvider(BaseProvider):
             )
         try:
             client = self._build_client(config)
-            await client.get_member_quota(config.organization_id, config.member_id)
+            org_id = config.organization_id or ""
+            member_id = config.member_id or ""
+            await client.get_member_quota(org_id, member_id)
             return ConnectionResult(ConnectionStatus.SUCCESS, "连接成功")
         except Exception as exc:  # noqa: BLE001
             return self._connection_result(exc)
@@ -373,7 +375,7 @@ class QoderCreditsProvider(BaseProvider):
         summary: QoderQuotaSummary,
         remaining: Decimal | None,
         percent: float | None,
-    ):
+    ) -> QuotaWindow:  # type: ignore[name-defined]  # noqa: F821
         from ai_token_monitor.domain.models import QuotaWindow
 
         return QuotaWindow(

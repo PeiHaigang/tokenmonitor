@@ -28,6 +28,17 @@ class MetricKind(StrEnum):
     UNAVAILABLE = "unavailable"
 
 
+class SpendDirection(StrEnum):
+    """How the tracked primary metric relates to spend/usage.
+
+    - INCREASE: the metric grows as usage grows (e.g. period cost, tokens, credits used).
+    - DECREASE: the metric shrinks as usage grows (e.g. account balance, remaining credits).
+    """
+
+    INCREASE = "increase"
+    DECREASE = "decrease"
+
+
 class ProviderType(StrEnum):
     DEEPSEEK = "deepseek"
     SILICONFLOW = "siliconflow"

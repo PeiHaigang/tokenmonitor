@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 
 from ai_token_monitor.domain.config import ProviderConfig
 from ai_token_monitor.domain.enums import ConnectionStatus, MetricKind, ProviderState, ProviderType
@@ -75,13 +76,13 @@ class SiliconFlowProvider(BaseProvider):
             updated_at=datetime.now(),
         )
 
-    async def _fetch(self, config: ProviderConfig) -> dict:
+    async def _fetch(self, config: ProviderConfig) -> dict[str, Any]:
         secret = self._require_secret(config)
         base = self._base_url(config, DEFAULT_BASE)
         headers = {"Authorization": f"Bearer {secret}"}
-        return await self._http.get_json(f"{base}/v1/user/info", headers=headers)
+        return await self._http.get_json(f"{base}/v1/user/info", headers=headers)  # type: ignore[no-any-return]
 
-    def _extract_balance(self, data: dict) -> Decimal | None:
+    def _extract_balance(self, data: dict[str, Any]) -> Decimal | None:
         if not isinstance(data, dict):
             return None
         node = data

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QSpinBox,
     QTabWidget,
     QVBoxLayout,
+    QWidget,
 )
 
 from ai_token_monitor.application.commands import AppCommands
@@ -51,7 +52,7 @@ _EDGE_INV = {v: k for k, v in _EDGE_LABELS.items()}
 class SettingsWindow(QDialog):
     applied = Signal(object)
 
-    def __init__(self, commands: AppCommands, parent=None) -> None:
+    def __init__(self, commands: AppCommands, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle("设置")
         self.setMinimumWidth(460)
@@ -203,7 +204,9 @@ class SettingsWindow(QDialog):
             autostart_enable()
         else:
             autostart_disable()
-        apply_theme(QApplication.instance(), settings.theme)
+        app = QApplication.instance()
+        if app is not None:
+            apply_theme(app, settings.theme)  # type: ignore[arg-type]
         self.applied.emit(settings)
         self.accept()
 
@@ -212,9 +215,11 @@ class SettingsWindow(QDialog):
         if dialog.exec() == QDialog.DialogCode.Accepted:
             self._refresh_list()
             if self.parentWidget():
-                self.parentWidget().update()  # type: ignore[attr-defined]
+                parent = self.parentWidget()
+                if parent is not None:
+                    parent.update()
 
-    def _edit_selected(self, *_args) -> None:
+    def _edit_selected(self, *_args: object) -> None:
         item = self._list.currentItem()
         if item is None:
             return

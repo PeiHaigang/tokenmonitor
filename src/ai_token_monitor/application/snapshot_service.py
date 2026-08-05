@@ -6,7 +6,7 @@ import logging
 from datetime import datetime
 
 from ai_token_monitor.domain.config import ProviderConfig
-from ai_token_monitor.domain.enums import ProviderState
+from ai_token_monitor.domain.enums import MetricKind, ProviderState
 from ai_token_monitor.domain.models import ProviderSnapshot
 from ai_token_monitor.infrastructure.cache_store import CacheStore
 
@@ -55,7 +55,7 @@ class SnapshotService:
             and last is not None
             and last.state != ProviderState.NOT_CONFIGURED
         ):
-            merged = last.with_error(snapshot.state, snapshot.error_message)
+            merged = last.with_error(snapshot.state, snapshot.error_message or "")
             self._snapshots[snapshot.provider_id] = merged
         else:
             self._snapshots[snapshot.provider_id] = snapshot
@@ -70,9 +70,7 @@ class SnapshotService:
         self._cache.clear()
 
 
-def _placeholder_metric(config: ProviderConfig):
-    from ai_token_monitor.domain.enums import MetricKind
-
+def _placeholder_metric(config: ProviderConfig) -> MetricKind:
     mapping = {
         "deepseek": MetricKind.BALANCE,
         "siliconflow": MetricKind.BALANCE,

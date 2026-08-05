@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QVBoxLayout,
+    QWidget,
 )
 
 from ai_token_monitor.domain.enums import ProviderState
@@ -27,7 +28,7 @@ class ProviderCard(QFrame):
     edit_requested = Signal(str)
     remove_requested = Signal(str)
 
-    def __init__(self, vm: ProviderCardViewModel, parent=None) -> None:
+    def __init__(self, vm: ProviderCardViewModel, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("Card")
         self.vm = vm
@@ -119,7 +120,7 @@ class ProviderCard(QFrame):
         menu.addAction("删除", lambda: self.remove_requested.emit(self.vm.provider_id))
         menu.exec(self._menu_btn.mapToGlobal(self._menu_btn.rect().bottomLeft()))
 
-    def update(self) -> None:  # noqa: A003
+    def update(self) -> None:  # type: ignore[override]  # noqa: A003
         vm = self.vm
         self.setProperty("status", vm.snapshot.state.value)
         if self.style() is not None:
@@ -159,8 +160,8 @@ class ProviderCard(QFrame):
         # clear previous
         while self._quota.count():
             item = self._quota.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
+            if item.widget():  # type: ignore[union-attr]
+                item.widget().deleteLater()  # type: ignore[union-attr]
         for name, text, pct in vm.quota_rows():
             row = QHBoxLayout()
             row.setSpacing(8)

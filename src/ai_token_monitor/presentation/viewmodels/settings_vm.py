@@ -20,12 +20,12 @@ class SettingsViewModel(QObject):
     def draft(self) -> AppSettings:
         return self._draft
 
-    def set(self, **changes) -> None:
+    def set(self, **changes: object) -> None:
         for key, value in changes.items():
             if hasattr(self._draft, key):
                 setattr(self._draft, key, value)
 
-    def get(self, key: str):
+    def get(self, key: str) -> object:
         return getattr(self._draft, key, None)
 
     def apply(self) -> AppSettings:

@@ -18,6 +18,7 @@ from ai_token_monitor.presentation.viewmodels.main_window_vm import MainWindowVi
 from ai_token_monitor.presentation.widgets.status_bar import StatusBarWindow
 from ai_token_monitor.presentation.windows.main_window import MainWindow
 from ai_token_monitor.presentation.windows.settings_window import SettingsWindow
+from ai_token_monitor.presentation.windows.stats_window import StatsWindow
 
 
 class App:
@@ -39,6 +40,7 @@ class App:
         self.paths = paths
         self._settings = commands.settings
         self._settings_window: SettingsWindow | None = None
+        self._stats_window: StatsWindow | None = None
 
         qt_app.setQuitOnLastWindowClosed(False)
         self._resolved_theme = apply_theme(qt_app, self._settings.theme)
@@ -51,6 +53,7 @@ class App:
             settings=self._settings,
             on_open_settings=self._open_settings,
             on_open_about=self._open_about,
+            on_open_stats=self._open_stats,
             on_hide=self._hide,
         )
         self.tray = TrayIcon(
@@ -59,6 +62,7 @@ class App:
             on_refresh=self._refresh_now,
             on_settings=self._open_settings,
             on_about=self._open_about,
+            on_stats=self._open_stats,
             on_quit=self._quit,
         )
 
@@ -68,8 +72,9 @@ class App:
             carousel_seconds=self._settings.status_bar_carousel_seconds,
         )
         self.status_bar.apply_theme(self._resolved_theme)
+        self.status_bar.open_stats_requested.connect(self._open_stats)
 
-        commands.add_refresh_listener(self._on_refresh_emitted)
+        commands.add_refresh_listener(self._on_refresh_emitted)  # type: ignore[arg-type]
 
         self._timer = QTimer()
         self._timer.timeout.connect(self._refresh_now)
@@ -97,7 +102,7 @@ class App:
     def _refresh_now(self) -> None:
         self.vm.refresh()
 
-    def _on_refresh_emitted(self, _snapshots) -> None:
+    def _on_refresh_emitted(self, _snapshots: dict[str, object]) -> None:
         self.window._update_footer()
         self._update_tray_tooltip()
         self._update_status_bar()
@@ -147,6 +152,19 @@ class App:
 
     def _open_about(self) -> None:
         AboutDialog(self.window).exec()
+
+    def _open_stats(self) -> None:
+        if self._stats_window is not None and self._stats_window.isVisible():
+            self._stats_window.raise_()
+            self._stats_window.activateWindow()
+            return
+        # Window was closed or never created — create a fresh instance
+        # to avoid stale-state crashes (e.g. deleted summary widgets,
+        # removed refresh listeners, invalid platform-window state).
+        self._stats_window = StatsWindow(self.commands, parent=self.window)
+        self._stats_window.show()
+        self._stats_window.raise_()
+        self._stats_window.activateWindow()
 
     def _quit(self) -> None:
         self.logger.info("quit requested")

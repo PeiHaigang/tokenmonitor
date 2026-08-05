@@ -14,3 +14,13 @@ build/
 Thumbs.db
 # keep packaging/*.spec, ignore stray top-level spec files
 /ai_token_monitor.spec
+# build / lint artifacts
+build_log.txt
+build_run.txt
+mypy_out.txt
+ruff_out.txt
+ruff_e.txt
+ruff_fix.txt
+ruff_stat.txt
+ruff_und.txt
+ruff.txt

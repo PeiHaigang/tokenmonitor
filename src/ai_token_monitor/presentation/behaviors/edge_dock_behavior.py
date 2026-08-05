@@ -70,14 +70,14 @@ class EdgeDockBehavior(QObject):
         self._apply_dock_geometry(rect)
 
     # ------------------------------------------------------------------
-    def eventFilter(self, obj: QWidget, event: QEvent) -> bool:  # noqa: N802
+    def eventFilter(self, obj: QWidget, event: QEvent) -> bool:  # type: ignore[override]  # noqa: N802
         if obj is not self._window:
             return False
 
         if event.type() == QEvent.Type.MouseButtonPress:
-            if event.button() == Qt.MouseButton.LeftButton:
+            if event.button() == Qt.MouseButton.LeftButton:  # type: ignore[attr-defined]
                 self._mouse_down = True
-                self._drag_start_pos = event.globalPosition().toPoint()
+                self._drag_start_pos = event.globalPosition().toPoint()  # type: ignore[attr-defined]
                 self._drag_start_geom = self._window.geometry()
                 self._dragging = False
             return False
@@ -85,7 +85,7 @@ class EdgeDockBehavior(QObject):
         if event.type() == QEvent.Type.MouseMove and self._mouse_down:
             if self._drag_start_pos is None:
                 return False
-            delta = event.globalPosition().toPoint() - self._drag_start_pos
+            delta = event.globalPosition().toPoint() - self._drag_start_pos  # type: ignore[attr-defined]
             if not self._dragging and (abs(delta.x()) > 3 or abs(delta.y()) > 3):
                 self._dragging = True
             if self._dragging and self._drag_start_geom is not None:

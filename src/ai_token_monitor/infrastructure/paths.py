@@ -24,6 +24,10 @@ class AppPaths:
         return self.cache_dir / "snapshots.json"
 
     @property
+    def usage_history_file(self) -> Path:
+        return self.data_dir / "usage_history.json"
+
+    @property
     def log_file(self) -> Path:
         return self.log_dir / "ai-token-monitor.log"
 
