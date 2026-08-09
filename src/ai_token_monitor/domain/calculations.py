@@ -46,8 +46,10 @@ def is_over_budget(budget: Decimal | None, cost: Decimal | None) -> bool:
     return cost > budget
 
 
-def usage_unit_label(kind: MetricKind, currency: str | None) -> str:
+def usage_unit_label(kind: MetricKind, currency: str | None, *, is_percentage: bool = False) -> str:
     """Human-readable unit suffix for a tracked metric kind."""
+    if is_percentage:
+        return "%"
     if kind in (MetricKind.BALANCE, MetricKind.BUDGET, MetricKind.COST):
         return currency or ""
     if kind == MetricKind.CREDITS:
@@ -109,6 +111,25 @@ def build_usage_sample(provider_id: str, snapshot: ProviderSnapshot) -> UsageSam
             )
         return None
     if kind == MetricKind.USAGE:
+        # Prefer credits_used when the provider supplies a finer-grained
+        # tracking value (e.g. Codex stores usage_percent there so the chart
+        # records percentage-point consumption rather than the lifetime total
+        # which barely changes between 5-minute refreshes).
+        if snapshot.credits_used is not None:
+            # When credits_used mirrors usage_percent the tracked value is a
+            # percentage; flag it so the chart unit becomes "%" instead of
+            # "tokens".
+            is_pct = (
+                snapshot.usage_percent is not None
+                and snapshot.credits_used == Decimal(str(snapshot.usage_percent))
+            )
+            return UsageSample(
+                provider_id, timestamp, kind,
+                snapshot.credits_used,
+                SpendDirection.INCREASE, None,
+                usage_percent=snapshot.usage_percent,
+                is_percentage=is_pct,
+            )
         if snapshot.total_tokens is None:
             return None
         return UsageSample(
@@ -121,25 +142,44 @@ def build_usage_sample(provider_id: str, snapshot: ProviderSnapshot) -> UsageSam
 
 
 def interval_usage(prev: UsageSample, cur: UsageSample) -> Decimal:
-    """Usage between two consecutive samples (always non-negative in sign of spend).
+    """Usage between two consecutive samples (never negative).
 
-    Positive means spend happened in the interval; negative means the tracked
-    value moved the opposite way (e.g. a balance top-up or refund).
+    Returns the consumption that happened in the interval, clamped to zero
+    when the tracked value moved the opposite way (e.g. a balance top-up,
+    refund, or quota reset).
 
-    For CREDITS providers (e.g. Codex) the meaningful consumption metric is the
-    percentage-point change in ``usage_percent``; this makes the bar chart show
-    "consumed 10%" instead of the absolute remaining credits level.
+    For CREDITS providers the meaningful consumption metric is the
+    percentage-point change in ``usage_percent`` (cumulative consumption,
+    increases over time); this makes the bar chart show "consumed 10%" instead
+    of the absolute remaining credits level.
+
+    For USAGE providers whose tracked ``value`` equals ``usage_percent``
+    (e.g. Codex quota-window ``usedPercent``), ``usage_percent`` represents
+    the **used** quota percentage which *increases* as consumption happens,
+    so we compute ``cur - prev`` to get a positive consumption value
+    (a drop means the quota window reset and is clamped to 0).
+
+    Detection uses ``value == usage_percent`` rather than the ``is_percentage``
+    flag so that legacy samples (stored before the flag existed) are also
+    handled correctly — their ``value`` still equals ``usage_percent`` because
+    ``credits_used`` was set from ``usage_percent``.
     """
     if prev is None or cur is None:
         return Decimal("0")
-    if (
-        cur.metric_kind == MetricKind.CREDITS
-        and prev.usage_percent is not None
-        and cur.usage_percent is not None
-    ):
-        return Decimal(str(round(cur.usage_percent - prev.usage_percent, 1)))
+    if prev.usage_percent is not None and cur.usage_percent is not None:
+        if cur.metric_kind == MetricKind.CREDITS:
+            # Cumulative consumption: increases over time → cur − prev
+            return max(Decimal("0"), Decimal(str(round(cur.usage_percent - prev.usage_percent, 1))))
+        # USAGE (or any kind) where value tracks usage_percent — usedPercent
+        # increases as consumption happens → cur − prev yields positive
+        # consumption (sample direction is INCREASE). Check value ==
+        # usage_percent to detect percentage-based tracking even when the
+        # is_percentage flag is missing (legacy samples).
+        if cur.value == Decimal(str(cur.usage_percent)):
+            return max(Decimal("0"), Decimal(str(round(cur.usage_percent - prev.usage_percent, 1))))
     delta = cur.value - prev.value
-    return delta if cur.direction == SpendDirection.INCREASE else -delta
+    raw = delta if cur.direction == SpendDirection.INCREASE else -delta
+    return max(Decimal("0"), raw)
 
 
 def period_usage(samples: list[UsageSample]) -> Decimal | None:

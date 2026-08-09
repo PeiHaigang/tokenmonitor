@@ -5,6 +5,7 @@ The presentation layer calls these instead of touching infrastructure directly.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from collections.abc import Callable
 from datetime import datetime
@@ -104,6 +105,14 @@ class AppCommands:
                 status=ConnectionStatus.UNKNOWN,
                 message=str(exc) or "测试失败",
             )
+        finally:
+            # Clean up subprocess resources held by the throwaway provider
+            # (e.g., Codex app-server) so they don't leak or interfere with
+            # the registry's long-lived provider instance.
+            close = getattr(provider, "close", None)
+            if callable(close):
+                with contextlib.suppress(Exception):
+                    close()
 
     # -- refresh --------------------------------------------------------
     async def refresh_now(self) -> dict[str, Any]:

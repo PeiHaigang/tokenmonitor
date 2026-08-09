@@ -164,22 +164,28 @@ class StatsViewModel(QObject):
             return f"{value:.{self._decimals}f}"
         kind = self._samples[0].metric_kind
         currency = self._samples[0].currency
+        is_pct = self._samples[0].is_percentage
         if kind in (MetricKind.BALANCE, MetricKind.BUDGET, MetricKind.COST):
             return format_money(value, currency, self._decimals)
         if kind == MetricKind.CREDITS:
             return format_credits(value, 0)
         if kind == MetricKind.USAGE:
+            if is_pct:
+                return f"{int(value)}%"
             return format_int(int(value))
         return f"{value:.{self._decimals}f}"
 
     def format_usage_value(self, value: Decimal | None) -> str:
-        """Format an interval-usage value (e.g. "10.0%" for Codex credits)."""
+        """Format an interval-usage value (e.g. "10%" for Codex percentage tracking)."""
         if value is None:
             return "—"
         if not self._samples:
             return f"{value:.{self._decimals}f}"
         kind = self._samples[0].metric_kind
+        is_pct = self._samples[0].is_percentage
         if kind == MetricKind.CREDITS:
+            return f"{value:.1f}%"
+        if kind == MetricKind.USAGE and is_pct:
             return f"{value:.1f}%"
         return self.format_value(value)
 
@@ -219,13 +225,13 @@ class StatsViewModel(QObject):
             usage = interval_usage(prev, cur)
             if usage is None or usage <= 0:
                 continue
-            unit = usage_unit_label(kind, currency)
+            unit = usage_unit_label(kind, currency, is_percentage=cur.is_percentage)
             decimals = (
                 self._commands.settings.decimal_places
                 if kind in (MetricKind.BALANCE, MetricKind.BUDGET, MetricKind.COST)
                 else 0
             )
-            if kind == MetricKind.CREDITS:
+            if kind == MetricKind.CREDITS or cur.is_percentage:
                 unit = "%"
                 formatted = f"{usage:.1f}"
             elif kind in (MetricKind.BALANCE, MetricKind.BUDGET, MetricKind.COST):
@@ -279,8 +285,9 @@ class StatsViewModel(QObject):
         if samples:
             kind = samples[0].metric_kind
             currency = samples[0].currency
-            self._unit = usage_unit_label(kind, currency)
-            self._usage_unit = "%" if kind == MetricKind.CREDITS else self._unit
+            is_pct = samples[0].is_percentage
+            self._unit = usage_unit_label(kind, currency, is_percentage=is_pct)
+            self._usage_unit = "%" if (kind == MetricKind.CREDITS or is_pct) else self._unit
             self._decimals = (
                 self._commands.settings.decimal_places
                 if kind in (MetricKind.BALANCE, MetricKind.BUDGET, MetricKind.COST)
@@ -288,12 +295,22 @@ class StatsViewModel(QObject):
             )
 
             self._value_series = [(s.timestamp, s.value) for s in samples]
+
+            # For USAGE providers that track percentage (Codex), skip samples
+            # without usage_percent — mixing them with percentage-based samples
+            # yields huge negative deltas clamped to zero. For other metric
+            # kinds (BALANCE, BUDGET, COST, CREDITS), usage_percent is not
+            # expected, so use all samples.
+            if kind == MetricKind.USAGE and is_pct:
+                calc_samples = [s for s in samples if s.usage_percent is not None]
+            else:
+                calc_samples = samples
             self._usage_series = [
-                (samples[i].timestamp, interval_usage(samples[i - 1], samples[i]))
-                for i in range(1, len(samples))
+                (calc_samples[i].timestamp, interval_usage(calc_samples[i - 1], calc_samples[i]))
+                for i in range(1, len(calc_samples))
             ]
 
-            total = period_usage(samples)
+            total = period_usage(calc_samples) if len(calc_samples) >= 2 else period_usage(samples)
             first, last = samples[0], samples[-1]
             span_seconds = (last.timestamp - first.timestamp).total_seconds()
             intervals = max(len(samples) - 1, 1)
@@ -323,15 +340,24 @@ class StatsViewModel(QObject):
         year, month = self._month
         samples = self._commands.get_usage_history(self._provider_id)
         self._samples = samples  # so formatters can read metric_kind / currency
-        daily = daily_usage(samples, year=year, month=month)
+        # Same filtering rationale as reload(): only filter for percentage-based
+        # USAGE providers (Codex); other kinds use all samples.
+        kind = samples[0].metric_kind if samples else None
+        is_pct = samples[0].is_percentage if samples else False
+        if kind == MetricKind.USAGE and is_pct:
+            calc_samples = [s for s in samples if s.usage_percent is not None]
+        else:
+            calc_samples = samples
+        daily = daily_usage(calc_samples, year=year, month=month)
         self._daily_series = [(d + 1, v) for d, v in enumerate(daily)]
         total = sum(daily, Decimal("0"))
         self._monthly_total = total
         kind = samples[0].metric_kind if samples else None
         currency = samples[0].currency if samples else None
         if kind is not None:
-            self._unit = usage_unit_label(kind, currency)
-            self._usage_unit = "%" if kind == MetricKind.CREDITS else self._unit
+            is_pct = samples[0].is_percentage if samples else False
+            self._unit = usage_unit_label(kind, currency, is_percentage=is_pct)
+            self._usage_unit = "%" if (kind == MetricKind.CREDITS or is_pct) else self._unit
             self._decimals = (
                 self._commands.settings.decimal_places
                 if kind in (MetricKind.BALANCE, MetricKind.BUDGET, MetricKind.COST)

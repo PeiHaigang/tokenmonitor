@@ -103,6 +103,9 @@ class UsageSample:
     go up or down so usage can be derived from value deltas.
     ``usage_percent`` is the snapshot's percentage (e.g. 30 → 30% used) and
     is ``None`` when the provider does not report a percentage.
+    ``is_percentage`` indicates that ``value`` itself is a percentage (e.g.
+    Codex quota-window usage), so the chart unit should be "%" rather than
+    "tokens" or "积分".
     """
 
     provider_id: str
@@ -112,6 +115,7 @@ class UsageSample:
     direction: SpendDirection
     currency: str | None = None
     usage_percent: float | None = None
+    is_percentage: bool = False
 
 
 @dataclass(frozen=True, slots=True)

@@ -85,6 +85,13 @@ class ProviderCardViewModel:
         s = self.snapshot
         if s.state == ProviderState.NOT_CONFIGURED:
             return "—"
+        if self._is_codex():
+            # Codex：主指标为 Token 用量；若用量接口不可用，回退展示限流百分比
+            if s.total_tokens is not None:
+                return f"累计 {format_int(s.total_tokens)} Tokens"
+            if s.usage_percent is not None:
+                return f"限流 {s.usage_percent:.0f}%"
+            return "—"
         if s.metric_kind in (MetricKind.BALANCE,):
             return format_money(s.balance, s.currency, self.decimal_places)
         if s.metric_kind == MetricKind.CREDITS:

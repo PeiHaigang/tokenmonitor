@@ -22,6 +22,25 @@ Write-Host "==> Tests"
 .\.venv\Scripts\python.exe -m pytest -q
 
 Write-Host "==> PyInstaller"
+# Pre-cleanup: handle locked AiTokenMonitor.exe from prior runs
+$exe = Join-Path $PSScriptRoot "..\dist\AiTokenMonitor.exe" -Resolve
+if (Test-Path $exe) {
+    try {
+        Remove-Item $exe -Force -ErrorAction Stop
+        Write-Host "  Removed existing AiTokenMonitor.exe"
+    } catch {
+        $suffix = Get-Date -Format "yyyyMMdd-HHmmss"
+        $renamed = Join-Path (Split-Path $exe -Parent) "AiTokenMonitor.$suffix.exe"
+        Rename-Item -LiteralPath $exe -NewName "AiTokenMonitor.$suffix.exe" -Force
+        Write-Host "  AiTokenMonitor.exe locked, renamed to AiTokenMonitor.$suffix.exe"
+    }
+}
+# Remove old renamed exes (older than 3 builds)
+Get-ChildItem "dist/AiTokenMonitor.*.exe" -ErrorAction SilentlyContinue |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -Skip 2 |
+    Remove-Item -Force -ErrorAction SilentlyContinue
+
 $env:PYTHONPATH = "src"
 .\.venv\Scripts\python.exe -m PyInstaller packaging/ai_token_monitor.spec --noconfirm
 

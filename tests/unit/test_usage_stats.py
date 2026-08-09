@@ -71,7 +71,7 @@ def test_interval_usage_sign():
     bud = lambda v: UsageSample("p", datetime.now(), MetricKind.BUDGET, Decimal(str(v)), SpendDirection.INCREASE)
 
     assert interval_usage(bal(100), bal(80)) == Decimal("20")      # spend drops balance
-    assert interval_usage(bal(80), bal(100)) == Decimal("-20")    # top-up
+    assert interval_usage(bal(80), bal(100)) == Decimal("0")      # top-up clamped to 0
     assert interval_usage(bud(10), bud(25)) == Decimal("15")      # cost accumulates
 
 
@@ -94,8 +94,8 @@ def test_interval_usage_credits_uses_percentage_points():
 
     # 80% remaining -> 70% remaining => usedPercent 20 -> 30 = 10pp consumed
     assert interval_usage(cr(100, 20), cr(90, 30)) == Decimal("10.0")
-    # reset / top-up
-    assert interval_usage(cr(90, 30), cr(100, 20)) == Decimal("-10.0")
+    # reset / top-up: clamped to 0 (usage is never negative)
+    assert interval_usage(cr(90, 30), cr(100, 20)) == Decimal("0")
     # falls back to raw credits when usage_percent is missing
     assert interval_usage(cr(100, None), cr(90, None)) == Decimal("10")
 
@@ -109,6 +109,36 @@ def test_period_usage_credits_uses_percentage_points():
 
     samples = [cr(100, 20), cr(95, 25), cr(90, 30)]
     assert period_usage(samples) == Decimal("10.0")
+
+
+def test_interval_usage_usage_is_percentage():
+    """USAGE samples where value == usage_percent compute percentage-point diffs.
+
+    For USAGE providers (e.g. Codex), ``usage_percent`` is the quota-window
+    **used** percentage (``usedPercent``) which *increases* as consumption
+    happens. So consumption is ``cur - prev`` (positive when usage rises);
+    a drop means the window reset and is clamped to 0.
+
+    Detection uses ``value == usage_percent`` rather than the ``is_percentage``
+    flag so that legacy samples (stored before the flag existed) are handled
+    correctly — their ``value`` still equals ``usage_percent``.
+    """
+    def usage(value, pct, *, is_pct=False):
+        return UsageSample(
+            "p", datetime.now(), MetricKind.USAGE, Decimal(str(value)),
+            SpendDirection.INCREASE, usage_percent=Decimal(str(pct)),
+            is_percentage=is_pct,
+        )
+
+    # is_percentage=True: usedPercent rises 70% -> 80% => consumed 10pp
+    assert interval_usage(usage(70, 70, is_pct=True), usage(80, 80, is_pct=True)) == Decimal("10.0")
+    # quota window reset: usedPercent drops 80% -> 70% => clamped to 0
+    assert interval_usage(usage(80, 80, is_pct=True), usage(70, 70, is_pct=True)) == Decimal("0")
+    # is_percentage=False but value == usage_percent: still uses percentage diff
+    # (legacy sample scenario — flag was not persisted but value mirrors usage_percent)
+    assert interval_usage(usage(70, 70), usage(80, 80)) == Decimal("10.0")
+    # value != usage_percent: falls back to raw value diff (30 - 20 = 10)
+    assert interval_usage(usage(20, 50), usage(30, 60)) == Decimal("10")
 
 
 # -- history store ---------------------------------------------------------

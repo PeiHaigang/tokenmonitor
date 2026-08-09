@@ -34,6 +34,8 @@ def _serialize(sample: UsageSample) -> dict[str, Any]:
     }
     if sample.usage_percent is not None:
         result["usage_percent"] = sample.usage_percent
+    if sample.is_percentage:
+        result["is_percentage"] = True
     return result
 
 
@@ -46,6 +48,7 @@ def _deserialize(data: dict[str, Any]) -> UsageSample:
         direction=SpendDirection(data["direction"]),
         currency=data.get("currency"),
         usage_percent=data.get("usage_percent"),
+        is_percentage=data.get("is_percentage", False),
     )
 
 
@@ -129,4 +132,5 @@ class UsageHistoryStore:
         self._path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self._path.with_name(self._path.name + ".tmp")
         tmp.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+        self._path.unlink(missing_ok=True)
         tmp.replace(self._path)

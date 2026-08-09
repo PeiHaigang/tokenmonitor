@@ -77,7 +77,7 @@ def _placeholder_metric(config: ProviderConfig) -> MetricKind:
         "openai": MetricKind.BUDGET,
         "anthropic": MetricKind.BUDGET,
         "qoder": MetricKind.CREDITS,
-        "codex": MetricKind.CREDITS,
+        "codex": MetricKind.USAGE,
         "custom_http": MetricKind.BALANCE,
     }
     return mapping.get(config.provider_type, MetricKind.UNAVAILABLE)

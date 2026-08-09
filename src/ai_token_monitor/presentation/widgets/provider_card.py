@@ -88,6 +88,10 @@ class ProviderCard(QFrame):
 
         self._secondary = QLabel()
         self._secondary.setObjectName("Secondary")
+        self._secondary.setWordWrap(True)
+        self._secondary.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+        )
         root.addWidget(self._secondary)
 
         self._progress = QProgressBar()
@@ -103,10 +107,18 @@ class ProviderCard(QFrame):
 
         self._tokens = QLabel()
         self._tokens.setObjectName("Secondary")
+        self._tokens.setWordWrap(True)
+        self._tokens.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+        )
         root.addWidget(self._tokens)
 
         self._error = QLabel()
         self._error.setObjectName("ErrorText")
+        self._error.setWordWrap(True)
+        self._error.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+        )
         root.addWidget(self._error)
 
         self._updated = QLabel()
